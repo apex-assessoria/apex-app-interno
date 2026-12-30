@@ -1,6 +1,6 @@
 # Contrato da API do painel de anúncios
 
-A tela em `/painel-meta-ads-v2/` não guarda token nem segredo. Ela chama uma API que mora em outro
+A tela em `/meta-ads/` não guarda token nem segredo. Ela chama uma API que mora em outro
 servidor. O servidor guarda o token da Meta, lê a Meta e devolve só o resultado. Este arquivo diz o
 que essa API precisa cumprir. `exemplo.js` e `exemplo-leituras.js` usam o mesmo formato.
 
