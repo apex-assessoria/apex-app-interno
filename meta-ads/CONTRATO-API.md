@@ -64,7 +64,6 @@ anúncio, verba ou campanha.
 | `GET /v1/leitura?conta=ID&desde=AAAA-MM-DD&ate=AAAA-MM-DD` | Textos prontos do período | ver abaixo |
 | `GET /v1/video?conta=ID&anuncio=ID` | Endereço do vídeo, pedido no toque | `200 {"tipo","endereco","vence_em"}` |
 | `GET /v1/atualizacoes?conta=ID` | Quem mexeu na conta e o que mudou | ver abaixo |
-| `GET /v1/medicao?conta=ID` | Prazo e origem do resultado | ver abaixo |
 | `GET /v1/imagens/ID` | Foto de anúncio ou publicação | os bytes da imagem |
 
 ### Números: `GET /v1/painel`
@@ -101,6 +100,9 @@ divide, então os números mudam na hora quando o período muda.
 
 - No Instagram, seguidores, os 28 dias, alcance, visualizações, salvamentos e compartilhamentos são opcionais. Com `null`, a tela os esconde.
 - Dinheiro é número em reais, com ponto decimal. Dia sem entrega pode faltar em `diario`.
+- `campanhas[].medicao` é opcional: `{"atribuicao":"...","janelas":"...","origem":"..."}`. São frases prontas sobre como a Meta
+  conta o resultado, e `janelas` é sempre dos últimos 7 dias fechados. O que não foi lido vai como `null`, e a tela esconde a linha.
+  Pixel ou API de Conversões ligados na conta não provam a origem do resultado.
 - `genero` é `f`, `m` ou `u`. `formato` é `Imagem`, `Vídeo`, `Reels`, `Carrossel`, `Post` ou `Story`.
 - A tela recusa a resposta se faltar `versao`, `conta.nome`, `lido_em`, `periodo`, `diario`, `campanhas` ou `anuncios`.
 
@@ -167,21 +169,6 @@ A tela pede uma vez, depois de abrir. Com erro, 404, lista vazia ou formato erra
 - Nunca mandar e-mail, número de usuário nem valores de cobrança.
 - `campanha` é o nome da campanha. `onde` é o conjunto ou o anúncio, ou `null` se a mudança foi na própria campanha.
 - `titulo` já vem pronto e agrupado. `campanha`, `onde`, `antes`, `depois` e `abre` são opcionais.
-
-### Prazo e origem do resultado: `GET /v1/medicao`
-
-Pedida uma vez, depois de abrir. Aparece no fim de Campanhas. Com erro ou 404, o bloco não aparece.
-
-```jsonc
-{ "versao": 1, "lido_em": "...", "periodo": { "desde": "2026-01-23", "ate": "2026-01-29" },
-  "atribuicao": { "conjuntos": [ { "campanha": "c1", "campanha_nome": "...", "nome": "...", "janela": "7 dias após o clique" } ],
-                  "resultados": [ { "janela": "1 dia após o clique", "conversas": 70 } ] },
-  "origem": { "resultado": "...", "pixel": "tem|nao_tem|nao_lido", "capi": "tem|nao_tem|nao_lido", "textos": [ "..." ], "faltou": [ "..." ] } }
-```
-
-- `null` é o que não foi lido, e a tela esconde. `janela` `null` aparece como "não informado pela Meta".
-- As janelas se sobrepõem. A tela avisa que as linhas não se somam.
-- Pixel ou API de Conversões ligados na conta não provam a origem do resultado. A frase de `resultado` só afirma o que foi lido.
 
 ### Origens permitidas (CORS)
 

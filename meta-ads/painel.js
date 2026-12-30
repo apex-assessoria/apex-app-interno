@@ -101,14 +101,8 @@ function todasU(){
   gaveta(topo('Últimas atualizações')+`<div class="jc">${g.map(z=>`<section class="diau"><h3>${diaU(z.d)}</h3>${z.l.map(y=>itemU(y)).join('')}</section>`).join('')}${AT.desde?`<small class="q">Mudanças feitas na conta de anúncios desde ${dc(dt(AT.desde))}.</small>`:''}</div>`);
 }
 
-/* como a Meta conta o resultado: pedido uma vez; só aparece o que a API leu */
-let ME=null;
-function medi(){
-  const e=$('medi'),m=ME;if(!e)return;e.hidden=!m||!(m.conjuntos.length||m.resultados.length||m.origem||m.textos.length);if(e.hidden)return;
-  const pz=z=>z.janela||'não informado pela Meta',C=m.conjuntos,um=C.length&&C.every(z=>pz(z)==pz(C[0])),mx=Math.max(...m.resultados.map(z=>z.conversas),1);
-  const prazo=um?`<p>Em ${C.length==1?'seu conjunto de público':`todos os ${nf(C.length)} conjuntos de público`}: <b>${TX(pz(C[0]))}</b>.</p>`:C.length?`<ul>${C.map(z=>`<li><span>${TX(z.nome)}${z.campanha_nome?`<small>${TX(z.campanha_nome)}</small>`:''}</span><b>${TX(pz(z))}</b></li>`).join('')}</ul>`:'';
-  e.innerHTML=`<div class="tit"><h2>Como a Meta conta o resultado</h2></div><div class="medi">${prazo||m.resultados.length?`<section><h3>Prazo</h3><p class="q">Até quanto tempo depois do anúncio a Meta ainda conta a conversa.</p>${prazo}${m.resultados.length?`<div class="tm">${m.resultados.map(z=>`<div><header><b>${TX(z.janela)}</b><span>${pl(z.conversas,'conversa','conversas')}</span></header><i style="--w:${z.conversas/mx*100}%"></i></div>`).join('')}</div>${m.periodo||m.resultados.length>1?`<small class="q">${m.periodo?`De ${dc(dt(m.periodo.desde))} a ${dc(dt(m.periodo.ate))}. `:''}${m.resultados.length>1?'Uma conversa pode aparecer em mais de um prazo, então as linhas não se somam.':''}</small>`:''}`:''}</section>`:''}${m.origem||m.textos.length?`<section><h3>Origem</h3>${m.origem?`<p>${TX(m.origem)}</p>`:''}${m.textos.map(z=>`<p class="q">${TX(z)}</p>`).join('')}${m.faltou.map(z=>`<small class="q">${TX(z)}</small>`).join('')}</section>`:''}</div>`;
-}
+/* como a Meta conta o resultado da campanha: frases prontas da API; a que não veio não aparece */
+const medicao=c=>{const L=['Prazo','Na prática','Origem'].map((n,i)=>[n,c.medicao[i]]).filter(z=>z[1]);return L.length?`<aside class="medi"><h3>Como a Meta conta o resultado</h3>${L.map(z=>`<p><small>${z[0]}</small>${TX(z[1])}</p>`).join('')}</aside>`:''};
 
 /* frases curtas de leitura: só contam o que os números mostram */
 function frases(W){
@@ -171,7 +165,7 @@ campanhas(){
   return`<div class="cabe"><div><h1 tabindex="-1">${pl(D.campanhas.length,'campanha ativa','campanhas ativas')}</h1><p>${pl(nc,'conjunto de público','conjuntos de público')} e ${pl(D.anuncios.length,'criativo','criativos')} no ar. Para onde foi cada real ${noP()}:</p></div></div>
   <div class="fatia">${D.campanhas.map(c=>`<button style="--f:${q(c.m.gasto,t)}" data-ca="${E(c.id)}"><b class="n">${nf(q(c.m.gasto,t)*100)}%</b><small>${E(c.nome)}</small></button>`).join('')}</div>
   <div>${D.campanhas.map((c,i)=>{const cv=c.tipo=='conversas';return`<details class="camp" id="k-${E(c.id)}" ${i?'':'open'}><summary><div><span class="st">Ativa</span><h2>${E(c.nome)}</h2><small class="q">${E(c.objetivo)}</small></div><dl>${[['Gasto',rs(c.m.gasto)],cv?['Conversas',nf(c.m.conversas)]:['Alcance',nf(c.m.alcance)],cv?['Por conversa',val('cpr',c.m)]:['CPM',val('cpm',c.m)],['Por dia',rs(c.orcamento)]].map(z=>`<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join('')}</dl>${ic('baixo')}</summary>
-  <div class="dentro">${c.conjuntos.map(s=>`<section class="conj"><span class="st${s.aprendizado?' ap':''}">${s.aprendizado?'Em aprendizado':'Ativo'}</span><h3>${E(s.nome)}</h3><small class="q">${E(s.publico)}</small>${mm([['Gasto',rs(s.m.gasto)],cv?['Por conversa',val('cpr',s.m)]:['Frequência',val('freq',s.m)],['CTR',val('ctr',s.m)],['CPM',val('cpm',s.m)]])}${D.anuncios.filter(a=>a.conjunto==s.id).map((a,k,l)=>`<button class="lin" ${k>=PAR&&l.length>PAR+1?'hidden':''} data-ad="${E(a.id)}">${arte(a)}<span><b>${E(a.nome)}</b><small class="q">${E(a.formato)}</small></span><span><b>${cv?nf(a.m.conversas):nf(a.m.alcance)}</b><small class="q">${cv?'conversas':'pessoas'}</small></span>${ic('dir')}</button>${k==l.length-1&&l.length>PAR+1?`<button class="bt" data-lm>Ver mais ${l.length-PAR}</button>`:''}`).join('')}</section>`).join('')}</div></details>`}).join('')}</div><section class="placa g1" id="medi" hidden></section>`},
+  <div class="dentro">${c.conjuntos.map(s=>`<section class="conj"><span class="st${s.aprendizado?' ap':''}">${s.aprendizado?'Em aprendizado':'Ativo'}</span><h3>${E(s.nome)}</h3><small class="q">${E(s.publico)}</small>${mm([['Gasto',rs(s.m.gasto)],cv?['Por conversa',val('cpr',s.m)]:['Frequência',val('freq',s.m)],['CTR',val('ctr',s.m)],['CPM',val('cpm',s.m)]])}${D.anuncios.filter(a=>a.conjunto==s.id).map((a,k,l)=>`<button class="lin" ${k>=PAR&&l.length>PAR+1?'hidden':''} data-ad="${E(a.id)}">${arte(a)}<span><b>${E(a.nome)}</b><small class="q">${E(a.formato)}</small></span><span><b>${cv?nf(a.m.conversas):nf(a.m.alcance)}</b><small class="q">${cv?'conversas':'pessoas'}</small></span>${ic('dir')}</button>${k==l.length-1&&l.length>PAR+1?`<button class="bt" data-lm>Ver mais ${l.length-PAR}</button>`:''}`).join('')}</section>`).join('')}</div>${medicao(c)}</details>`}).join('')}</div>`},
 criativos(){
   return`<div class="cabe"><div><h1 tabindex="-1">${pl(D.anuncios.filter(a=>a.m.impressoes>0).length,'criativo ativo apareceu','criativos ativos apareceram')} ${noP()}</h1><p id="cDica"></p></div></div>
   <div class="ctl"><div class="chips" id="chips" role="group" aria-label="Filtrar por campanha">${[{id:'',nome:'Todos'},...D.campanhas].map(c=>`<button class="bt" data-fi="${E(c.id)}" aria-pressed="${c.id==filtro}">${E(c.nome)}</button>`).join('')}</div>
@@ -224,7 +218,7 @@ const pos={visao(a){atu();grafico(a);dia();if(a)conta();
    s.onpointermove=e=>mira(ix(e));s.onpointerleave=pousa;s.onblur=pousa;s.onclick=e=>{mira(ix(e));abreDia()};s.onkeydown=e=>{const p={ArrowLeft:-1,ArrowRight:1}[e.key];if(p){e.preventDefault();mira(G.i+($('dica').hidden?0:p))}else if(e.key=='Enter')abreDia()};
    obs.disconnect();obs.observe($('graf'))},
   avisos(){if($('recarga')){tanque();$('recarga').oninput=e=>{recarga=+e.target.value;tanque()}}},
-  campanhas:medi,hoje:horas,publico,horarios:calor,instagram:insta,criativos(){galeria();$('ordem').onchange=e=>{ordem=e.target.value;ate=0;galeria()}}};
+  hoje:horas,publico,horarios:calor,instagram:insta,criativos(){galeria();$('ordem').onchange=e=>{ordem=e.target.value;ate=0;galeria()}}};
 let larg='';const obs=new ResizeObserver(()=>{if(!$('graf'))return;const w=$('graf').clientWidth+'x'+$('graf').clientHeight;if(w!=larg){larg=w;grafico()}});
 
 const TELAS=[['visao','Visão geral','casa'],['avisos','Avisos','sino'],['hoje','Hoje','hoje'],['campanhas','Campanhas','camp'],0,['criativos','Criativos','cria'],['instagram','Seu Instagram','insta'],['publico','Público','pub'],['horarios','Horários','hora']];
@@ -281,7 +275,6 @@ function le(){
   PAINEL.leitura(isoD(PER.a),isoD(PER.b),D.temAnt,ATALHO[PER.k]).then(l=>{if(eu!=pedido)return;LT=l;LE='';junta(D,l.alcance);tela(false)},()=>{if(eu!=pedido)return;LE='erro';tela(false)});
 }
 PAINEL.atualizacoes().then(r=>{AT=r;atu()},e=>console.warn('Atualizações:',e.message));
-PAINEL.medicao().then(r=>{ME=r;medi()},e=>console.warn('Medição:',e.message));
 async function carrega(manual){
   const eu=++pedido;botDt();
   if(manual){const b=$('bAtual');b.classList.remove('gira');void b.offsetWidth;b.classList.add('gira')}
