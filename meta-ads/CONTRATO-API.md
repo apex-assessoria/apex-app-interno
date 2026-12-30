@@ -29,6 +29,10 @@ navegador, e qualquer programa ignora essa regra. Por isso toda leitura exige se
 - O mesmo link funciona até vencer. Link vencido, cancelado e errado dão a mesma resposta.
 - Quem receber o link encaminhado também entra. Por isso, um link por pessoa, com validade curta.
 
+**Entrada aberta, provisória.** Sem link, ou com link recusado, a tela pede `POST /v1/entrar/aberta`. Se a API aceitar,
+qualquer pessoa com o endereço vê o painel. Ela fica desligada por padrão, vale para uma conta e tem prazo, tudo
+definido no servidor. Desligada ou vencida, responde 401, e a tela volta a pedir o link.
+
 **Próxima entrada: código por e-mail.** A tela já existe e fica escondida até ser liberada (`ENTRA_POR_EMAIL` em `dados.js`).
 
 Regras do servidor nos dois casos:
@@ -53,6 +57,7 @@ anúncio, verba ou campanha.
 | `POST /v1/entrar` `{"email"}` | Envia o código | `202 {}` sempre, exista ou não o e-mail |
 | `POST /v1/entrar/confirmar` `{"email","codigo"}` | Troca o código pela sessão | `200 {"token","expira_em"}` |
 | `POST /v1/entrar/link` `{"codigo"}` | Troca o código do link pela sessão | `200 {"token","expira_em"}` |
+| `POST /v1/entrar/aberta` sem corpo | Entra sem código, se a API permitir | `200 {"token","expira_em"}` |
 | `POST /v1/sair` `{}` | Encerra a sessão | `200 {}` |
 | `GET /v1/contas` | Contas liberadas para a pessoa | `200 {"contas":[{"id","nome"}]}` |
 | `GET /v1/painel?conta=ID` | Números por dia | ver abaixo |

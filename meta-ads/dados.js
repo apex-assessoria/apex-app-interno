@@ -7,7 +7,7 @@ const API = (new URLSearchParams(location.search).has('exemplo') ? '' : document
 const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const DIA = 864e5, num = v => Number.isFinite(+v) ? +v : 0, https = u => /^https:\/\//i.test(u || '') ? u : '';
 const guarda = { ler: k => { try { return sessionStorage.getItem('painel-' + k) } catch { return null } }, por: (k, v) => { try { v == null ? sessionStorage.removeItem('painel-' + k) : sessionStorage.setItem('painel-' + k, v) } catch { } } };
-let token = guarda.ler('sessao'), conta = guarda.ler('conta'), acesso = guarda.ler('acesso');
+let token = guarda.ler('sessao'), conta = guarda.ler('conta'), acesso = guarda.ler('acesso'), aberta = guarda.ler('aberta');
 /* entrada por link: o código vem depois do #, sai da barra de endereço na hora e vira sessão */
 const ENTRA_POR_EMAIL = false; // a tela de código por e-mail está pronta, ainda sem uso
 function lerLink() {
@@ -19,19 +19,32 @@ addEventListener('hashchange', () => { if (lerLink()) location.reload() });
 
 class Falha extends Error { constructor(status, codigo, msg) { super(msg || codigo); this.status = status; this.codigo = codigo } }
 let troca = null;
-const trocaLink = () => troca ??= (acesso == 'invalido' ? Promise.reject(new Falha(400, 'link_invalido')) : chama('/v1/entrar/link', { corpo: { codigo: acesso } })).then(r => { if (!r?.token) throw new Falha(200, 'fora_do_contrato', 'token'); token = r.token; guarda.por('sessao', token) }).finally(() => { troca = null });
-/* sessão vencida com link guardado: troca o código de novo, uma vez, e repete o pedido */
+const recebe = (r, livre) => { if (!r?.token) throw new Falha(200, 'fora_do_contrato', 'token'); token = r.token; aberta = livre; guarda.por('sessao', token); guarda.por('aberta', livre || null) };
+const trocaLink = async () => { if (acesso == 'invalido') throw new Falha(400, 'link_invalido'); recebe(await chama('/v1/entrar/link', { corpo: { codigo: acesso } }), '') };
+/* entrada aberta: quem liga, desliga e põe prazo é a API. Desligada, ou em API que ainda não a tem, conta como "sem entrada" */
+const entraAberta = async () => { try { recebe(await chama('/v1/entrar/aberta', { post: true }), '1') } catch (e) { throw [401, 403, 404, 405].includes(e.status) ? new Falha(401, 'sem_entrada') : e } };
+/* pelo link, se houver; sem link, ou com link recusado, pela entrada aberta */
+async function entra() {
+  if (!acesso) return entraAberta();
+  try { await trocaLink() } catch (e) {
+    if (e.status != 401 && e.codigo != 'link_invalido') throw e;
+    try { await entraAberta() } catch { throw e }
+    acesso = null; guarda.por('acesso');
+  }
+}
+const entraUma = () => troca ??= entra().finally(() => { troca = null });
+/* sessão vencida: entra de novo, uma vez, e repete o pedido */
 async function pede(rota, op) {
   const usado = token;
   try { return await chama(rota, op) } catch (e) {
-    if (e.status != 401 || !acesso || rota.startsWith('/v1/entrar') || rota == '/v1/sair') throw e;
-    if (token == usado) await trocaLink(); return chama(rota, op);
+    if (e.status != 401 || rota.startsWith('/v1/entrar') || rota == '/v1/sair') throw e;
+    if (token == usado) await entraUma(); return chama(rota, op);
   }
 }
-async function chama(rota, { corpo, cru } = {}) {
+async function chama(rota, { corpo, cru, post } = {}) {
   let r;
   try {
-    r = await fetch(API + rota, { method: corpo ? 'POST' : 'GET', headers: { ...(token && { Authorization: 'Bearer ' + token }), ...(corpo && { 'Content-Type': 'application/json' }) }, body: corpo && JSON.stringify(corpo), credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(45000) });
+    r = await fetch(API + rota, { method: corpo || post ? 'POST' : 'GET', headers: { ...(token && !rota.startsWith('/v1/entrar') && { Authorization: 'Bearer ' + token }), ...(corpo && { 'Content-Type': 'application/json' }) }, body: corpo && JSON.stringify(corpo), credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(45000) });
   } catch { throw new Falha(0, 'sem_conexao') }
   if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Falha(r.status, j?.erro?.codigo || 'erro', j?.erro?.mensagem) }
   if (cru) return r.blob();
@@ -86,7 +99,7 @@ window.PAINEL = {
   sair: async () => { try { await pede('/v1/sair', { corpo: {} }) } catch { } esquece(); location.reload() },
   trocar: () => { conta = null; guarda.por('conta'); location.reload() },
 };
-function esquece() { token = conta = acesso = null; guarda.por('sessao'); guarda.por('conta'); guarda.por('acesso') }
+function esquece() { token = conta = acesso = aberta = null; guarda.por('sessao'); guarda.por('aberta'); guarda.por('conta'); guarda.por('acesso') }
 
 /* telas de entrada e de erro */
 const app = document.querySelector('.app'), pe = $('pe');
@@ -109,25 +122,25 @@ function codigo(email) {
   volta.onclick = () => entrada();
   f.onsubmit = async ev => { ev.preventDefault(); b.disabled = true; try { const r = await pede('/v1/entrar/confirmar', { corpo: { email, codigo: f.codigo.value } }); if (!r?.token) throw new Falha(200, 'fora_do_contrato'); token = r.token; guarda.por('sessao', token); inicia() } catch (e) { b.disabled = false; f.querySelector('.er').textContent = frase(e) } };
 }
-const erro = (t, p) => { porta(`<div role="alert"><h1>${t}</h1><p>${p}</p><button class="bt ok" id="deNovo">Tentar de novo</button>${token ? '<button class="bt" id="sai">Sair</button>' : ''}</div>`); $('deNovo').onclick = () => location.reload(); if ($('sai')) $('sai').onclick = PAINEL.sair };
+const erro = (t, p) => { porta(`<div role="alert"><h1>${t}</h1><p>${p}</p><button class="bt ok" id="deNovo">Tentar de novo</button>${token && !aberta ? '<button class="bt" id="sai">Sair</button>' : ''}</div>`); $('deNovo').onclick = () => location.reload(); if ($('sai')) $('sai').onclick = PAINEL.sair };
 function escolhe(l) { const p = porta(`<div><h1>Qual conta você quer ver?</h1><div class="contas">${l.map((c, i) => `<button class="bt" data-i="${i}">${E(c.nome)}</button>`).join('')}</div></div>`); p.onclick = e => { const b = e.target.closest('[data-i]'); if (b) { conta = String(l[b.dataset.i].id); guarda.por('conta', conta); inicia() } } }
 
 const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s) });
 async function mostra(d, varias) {
   window.BASE = monta(d); abre(); await script('contas.js'); await script('painel.js');
-  if (API) { const s = document.createElement('div'); s.className = 'ses'; s.innerHTML = (varias ? '<button data-ses="trocar">Trocar de conta</button>' : '') + '<button data-ses="sair">Sair</button>'; document.querySelector('.lado footer').before(s); const m = s.cloneNode(true); m.className = 'ses so-cel'; $('nota').after(m) }
+  if (API) { const s = document.createElement('div'); s.className = 'ses'; s.innerHTML = (varias ? '<button data-ses="trocar">Trocar de conta</button>' : '') + (aberta ? '' : '<button data-ses="sair">Sair</button>'); document.querySelector('.lado footer').before(s); const m = s.cloneNode(true); m.className = 'ses so-cel'; $('nota').after(m) }
 }
 async function inicia() {
   if (!API) { await script('exemplo-leituras.js'); await script('exemplo.js'); return mostra(window.EXEMPLO.painel()) }
-  if (!token && !acesso) return semLink();
   porta('<div><h1>Buscando suas campanhas</h1><p>Leva alguns segundos.</p></div>');
   try {
-    if (!token) await trocaLink();
+    if (!token) await entraUma();
     const l = (await pede('/v1/contas'))?.contas || [];
     if (!l.length) return erro('Nenhuma conta liberada', 'Seu acesso ainda não tem uma conta de anúncios. Fale com a Apex.');
     if (!l.some(c => String(c.id) == conta)) { if (l.length > 1) return escolhe(l); conta = String(l[0].id); guarda.por('conta', conta) }
     await mostra(await pede('/v1/painel?conta=' + encodeURIComponent(conta)), l.length > 1);
   } catch (e) {
+    if (e.codigo == 'sem_entrada' && !token) return semLink();
     if (e.status == 401 || e.codigo == 'link_invalido') return fechado(e);
     if (e.status == 403) { conta = null; guarda.por('conta'); return erro('Conta não liberada', 'Seu acesso não inclui esta conta. Fale com a Apex.') }
     if (e.codigo == 'fora_do_contrato') { console.error('Contrato da API:', e.message); return erro('Os dados vieram incompletos', 'A leitura chegou em um formato que o painel não reconhece. Nada foi mostrado para não passar número errado.') }
