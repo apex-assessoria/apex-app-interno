@@ -115,7 +115,7 @@ Parâmetros: `conta`, `desde`, `ate`, `comparar` (1 ou 0) e `atalho` (opcional, 
 
 A tela mostra o que chega e não calcula nem interpreta. Ela pede a leitura ao abrir e a cada troca de período. Até a
 resposta chegar, essas partes mostram "Lendo este período". Se falhar, só elas ficam indisponíveis.
-Se `lido_em` for mais novo que o de `/v1/painel`, a tela busca os números de novo.
+Se `lido_em` for mais novo que o de `/v1/painel`, a tela avisa que há números novos e marca o botão de atualizar. Ela não recarrega sozinha.
 
 ```jsonc
 {

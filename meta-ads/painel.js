@@ -281,6 +281,8 @@ function le(){
   const eu=pedido;LT=null;LE='lendo';
   PAINEL.leitura(isoD(PER.a),isoD(PER.b),D.temAnt,ATALHO[PER.k]).then(l=>{if(eu!=pedido)return;LT=l;LE='';junta(D,l.alcance);tela(false)},()=>{if(eu!=pedido)return;LE='erro';tela(false)});
 }
+addEventListener('leitura-nova',()=>{const b=$('bAtual');if(b.classList.contains('nova'))return;b.classList.add('nova');b.title='Há números mais novos. Toque para atualizar';b.setAttribute('aria-label',b.title);fala('Há números mais novos. Toque em atualizar quando quiser.')});
+{const p=PAINEL.periodo(),z=p&&PRE.find(x=>x[0]==p.k),a=z?z[2]:p?ixD(String(p.a)):NaN,b=z?z[3]:p?ixD(String(p.b)):NaN;if(a>=0&&b>=a&&b<=HJ){PER={k:p.k,a,b};COMP=p.c!==false}}
 PAINEL.atualizacoes().then(r=>{AT=r;atu()},e=>console.warn('Atualizações:',e.message));
 async function carrega(manual){
   const eu=++pedido;botDt();
@@ -293,8 +295,8 @@ async function carrega(manual){
   $('ini').textContent=D.conta.nome[0];$('nome1').textContent=$('nome2').textContent=D.conta.nome;$('st1').textContent=$('st2').textContent=st;
   tela();if(manual)0;
 }
-$('bBusca').innerHTML=ic('lupa')+'<span>Buscar campanha ou criativo</span><kbd>/</kbd>';$('bCopia').innerHTML=ic('copia')+'<span class="rot">Copiar resumo</span>';$('bOlho').innerHTML=ic('olho');$('bAtual').innerHTML=ic('atual');$('bTema').innerHTML=ic('tema');
-$('bBusca').onclick=abreBusca;$('bCopia').onclick=()=>D&&copia();$('bOlho').onclick=()=>D&&olho();$('bAtual').onclick=()=>location.reload();$('bTema').onclick=tema;
+$('bBusca').innerHTML=ic('lupa')+'<span>Buscar<i> campanha ou criativo</i></span><kbd>/</kbd>';$('bCopia').innerHTML=ic('copia')+'<span class="rot">Copiar resumo</span>';$('bOlho').innerHTML=ic('olho');$('bAtual').innerHTML=ic('atual');$('bTema').innerHTML=ic('tema');
+$('bBusca').onclick=abreBusca;$('bCopia').onclick=()=>D&&copia();$('bOlho').onclick=()=>D&&olho();$('bAtual').onclick=()=>PAINEL.atualizar({k:PER.k,a:isoD(PER.a),b:isoD(PER.b),c:COMP});$('bTema').onclick=tema;
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a');if(e.target.closest('#cal'))return;if(e.target.tagName=='DIALOG')return e.target.close();if(!b)return;const d=b.dataset;
   if('fecha'in d)$('gav').close();

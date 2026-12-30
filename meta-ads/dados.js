@@ -85,7 +85,7 @@ function leitura(desde, ate, comparar, atalho) {
   const k = [desde, ate, comparar, atalho].join(); if (leituras.has(k)) return leituras.get(k);
   const p = (API ? pede(`/v1/leitura?conta=${encodeURIComponent(conta)}&desde=${desde}&ate=${ate}&comparar=${comparar ? 1 : 0}${atalho ? '&atalho=' + atalho : ''}`) : window.EXEMPLO.leitura(desde, ate, comparar)).then(l => {
     if (l?.versao !== 1 || l.desde != desde || l.ate != ate) throw new Falha(200, 'fora_do_contrato', 'leitura');
-    if (API && l.lido_em > BASE.lido && guarda.ler('relido') != l.lido_em) { guarda.por('relido', l.lido_em); location.reload() } // a API releu a Meta: busca os números de novo, uma vez
+    if (API && l.lido_em > BASE.lido) dispatchEvent(new Event('leitura-nova')); // a API releu a Meta: só avisa. Recarregar sozinho fecharia o que a pessoa está vendo
     return l;
   }).catch(e => { leituras.delete(k); if (e.status == 401 || e.codigo == 'link_invalido') { fechado(e); throw e } console.error('Leitura:', e.message); throw e });
   leituras.set(k, p); return p;
@@ -102,6 +102,9 @@ window.PAINEL = {
     const r = API ? await pede(`/v1/atualizacoes?conta=${encodeURIComponent(conta)}`) : window.EXEMPLO.atualizacoes(); if (r?.versao !== 1 || !Array.isArray(r.itens)) throw new Falha(200, 'fora_do_contrato', 'atualizacoes');
     return { desde: /^\d{4}-\d\d-\d\d$/.test(r.desde) ? r.desde : '', itens: r.itens.filter(z => z?.titulo && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(z.em)).sort((x, y) => y.em.localeCompare(x.em)) };
   },
+  /* recarrega e volta no mesmo período */
+  atualizar: p => { guarda.por('periodo', JSON.stringify(p)); location.reload() },
+  periodo: () => { const p = guarda.ler('periodo'); guarda.por('periodo'); try { return JSON.parse(p) } catch { return null } },
   sair: async () => { try { await pede('/v1/sair', { corpo: {} }) } catch { } esquece(); location.reload() },
   trocar: () => { conta = null; guarda.por('conta'); location.reload() },
 };
