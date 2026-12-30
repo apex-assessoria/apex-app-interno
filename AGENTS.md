@@ -19,6 +19,7 @@ index.html          a raiz — página mínima da marca, sem link nenhum
 relatoriozeus/      o relatório de um cliente, uma pasta por cliente
 oferta/             ferramenta interna: mapa de oferta, margem e score
 oferta/<nome>/      a mesma tela, já preenchida com uma oferta
+painel-meta-ads/    painel de anúncios da Meta, por enquanto só com dados de exemplo
 referencia/         o site institucional clonado, NÃO publicado
 vercel.json         cleanUrls, trailingSlash e redirecionamentos
 .vercelignore       o que não vai para o ar
@@ -104,6 +105,31 @@ Ofertas publicadas:
 oferta/midia-indoor/     mídia indoor com IA: o cliente manda a foto e recebe os vídeos
                          (o endereço antigo /oferta/tv-restaurante/ redireciona)
 ```
+
+## `painel-meta-ads/` — painel de anúncios para apresentar à cliente
+
+Nasceu do HTML base enviado em 29/12/2026. **Nathan monta e aprova o
+layout e as informações que aparecem.** Mesmas regras da página de cliente:
+`noindex`, sem link de saída (o menu só troca de tela dentro do painel) e fora
+do `index.html` da raiz.
+
+```
+index.html      a estrutura e o ENDPOINT, com o mapa de campos da Marketing API
+painel.css      o visual
+painel.js       as telas; não sabe de onde os dados vêm
+exemplo.js      empresa e números fictícios; demo() é o formato dos dados
+fontes.css      as fontes, embutidas
+```
+
+Com `ENDPOINT` vazio, o painel mostra os dados de exemplo e avisa isso no menu,
+no rodapé e no resumo copiado. Para dado real, o `ENDPOINT` aponta para um
+servidor que devolve o mesmo formato de `demo()`.
+
+⚠ **O token da Meta nunca entra aqui, nem dado real de cliente**: o repositório
+e a página são públicos. O servidor que entrega os dados precisa de controle de
+acesso, e onde ele mora ainda não foi decidido.
+
+O navegador guarda só a escolha entre tema claro e escuro.
 
 ## O que este projeto não tem, de propósito
 
