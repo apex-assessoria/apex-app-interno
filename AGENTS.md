@@ -19,7 +19,7 @@ index.html          a raiz — página mínima da marca, sem link nenhum
 relatoriozeus/      o relatório de um cliente, uma pasta por cliente
 oferta/             ferramenta interna: mapa de oferta, margem e score
 oferta/<nome>/      a mesma tela, já preenchida com uma oferta
-painel-meta-ads-v2/ painel de anúncios da Meta, versão 2, com dados de exemplo
+meta-ads/ painel de anúncios da Meta, versão 2, com dados de exemplo
 referencia/         o site institucional clonado, NÃO publicado
 vercel.json         cleanUrls, trailingSlash e redirecionamentos
 .vercelignore       o que não vai para o ar
@@ -106,7 +106,7 @@ oferta/midia-indoor/     mídia indoor com IA: o cliente manda a foto e recebe o
                          (o endereço antigo /oferta/tv-restaurante/ redireciona)
 ```
 
-## `painel-meta-ads-v2/` — painel de anúncios, versão 2
+## `meta-ads/` — painel de anúncios, versão 2
 
 Evolução do painel do PR 6 (`painel-meta-ads/`), que continua separado para comparação. Traz o que
 fazer agora, calendário livre, fotos dos anúncios e a tela do Instagram. **Nathan aprova o layout
@@ -133,7 +133,7 @@ escritos pela API. Regra que decide o que dizer ao cliente não entra neste repo
 
 O navegador guarda o tema e, com a API ligada, o acesso do link e a sessão, que somem ao fechar a aba.
 
-Para avaliar o layout com dados fictícios, mesmo com a API ligada, abra `/painel-meta-ads-v2/?exemplo`.
+Para avaliar o layout com dados fictícios, mesmo com a API ligada, abra `/meta-ads/?exemplo`.
 A cliente entra por um link individual (`#k=`). **Link de cliente nunca entra em commit, PR ou comentário.**
 
 ## O que este projeto não tem, de propósito

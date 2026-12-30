@@ -11,6 +11,16 @@
       "source": "/oferta/tv-restaurante/",
       "destination": "/oferta/midia-indoor/",
       "permanent": false
+    },
+    {
+      "source": "/painel-meta-ads-v2",
+      "destination": "/meta-ads/",
+      "permanent": false
+    },
+    {
+      "source": "/painel-meta-ads-v2/",
+      "destination": "/meta-ads/",
+      "permanent": false
     }
   ]
 }
