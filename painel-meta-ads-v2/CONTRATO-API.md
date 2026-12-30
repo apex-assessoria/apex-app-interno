@@ -22,25 +22,26 @@ a página, e isso é normal. Quem protege os números é a sessão, não o segre
 Uma tela pública não prova quem está pedindo. CORS também não: ele só limita outros sites no
 navegador, e qualquer programa ignora essa regra. Por isso toda leitura exige sessão.
 
-| Opção | Vantagem | Problema |
-|---|---|---|
-| **Código por e-mail (recomendada)** | Sem senha para criar ou esquecer. Cada pessoa tem o próprio acesso, que pode ser cortado sozinho. | Precisa de um serviço de envio de e-mail. |
-| E-mail e senha | Não depende de e-mail a cada entrada. | Pede recuperação de senha e guarda de senha com hash. |
-| Link secreto por cliente | O mais rápido de fazer. | Quem recebe o link encaminhado vê tudo, e não se sabe quem viu. |
+**Entrada atual: link individual.** A pessoa abre `ENDEREÇO/#k=CODIGO` e vê o painel, sem digitar nada.
 
-A tela já está pronta para a opção recomendada. Regras do servidor:
+- O código tem 43 caracteres aleatórios, vale para uma conta, tem validade e pode ser cancelado. O servidor guarda só o hash.
+- Ele vai depois do `#`, que o navegador não envia ao servidor. A tela o tira da barra de endereço ao abrir.
+- O mesmo link funciona até vencer. Link vencido, cancelado e errado dão a mesma resposta.
+- Quem receber o link encaminhado também entra. Por isso, um link por pessoa, com validade curta.
 
-- Uma tabela `pessoa (e-mail) -> contas liberadas`, preenchida pela equipe. Não existe cadastro aberto.
-- Código de 6 números, de uso único, guardado com hash, válido por 10 minutos e por 5 tentativas.
-- Limite de pedidos de código por e-mail e por IP.
+**Próxima entrada: código por e-mail.** A tela já existe e fica escondida até ser liberada (`ENTRA_POR_EMAIL` em `dados.js`).
+
+Regras do servidor nos dois casos:
+
+- Sem cadastro aberto, e com limite de tentativas por IP.
 - A sessão é um texto aleatório de 32 bytes ou mais, guardado com hash, válido por 8 horas.
 - **A conta pedida é conferida em toda rota**, inclusive imagens e leitura. O `id` da conta é um código
   do servidor, não o número da conta na Meta. Pedir a conta de outro cliente responde 403.
-- Tirar o acesso de uma pessoa encerra as sessões dela.
+- Cancelar um link ou o acesso de uma pessoa encerra as sessões abertas por ele.
 
 A sessão viaja no cabeçalho `Authorization: Bearer <sessão>`, e não em cookie: a tela e a API moram em
 domínios diferentes, e o Safari bloqueia cookie de terceiros. A tela a guarda em `sessionStorage`, que
-some ao fechar a aba.
+some ao fechar a aba, junto com o código do link.
 
 ## Rotas
 
@@ -51,6 +52,7 @@ anúncio, verba ou campanha.
 |---|---|---|
 | `POST /v1/entrar` `{"email"}` | Envia o código | `202 {}` sempre, exista ou não o e-mail |
 | `POST /v1/entrar/confirmar` `{"email","codigo"}` | Troca o código pela sessão | `200 {"token","expira_em"}` |
+| `POST /v1/entrar/link` `{"codigo"}` | Troca o código do link pela sessão | `200 {"token","expira_em"}` |
 | `POST /v1/sair` `{}` | Encerra a sessão | `200 {}` |
 | `GET /v1/contas` | Contas liberadas para a pessoa | `200 {"contas":[{"id","nome"}]}` |
 | `GET /v1/painel?conta=ID` | Números por dia | ver abaixo |
@@ -150,7 +152,8 @@ nem o texto cru da Meta.
 |---|---|---|
 | 400 | `codigo_invalido` | Pede o código de novo |
 | 400 | `periodo_invalido` | Deixa indisponíveis os textos do período |
-| 401 | `sessao_invalida` | Volta para a entrada |
+| 400 | `link_invalido` | Diz que o link não vale mais e pede um novo |
+| 401 | `sessao_invalida` | Troca o link de novo, uma vez; se não der, encerra |
 | 403 | `conta_nao_liberada` | Avisa e não mostra dado |
 | 429 | `muitas_tentativas` | Pede para esperar |
 | 502 | `meta_indisponivel` | Avisa que só a leitura falhou |

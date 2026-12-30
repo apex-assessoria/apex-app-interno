@@ -131,7 +131,10 @@ Como a página é pública, a API exige a sessão de cada pessoa e confere quais
 **A tela só mostra.** Prioridades, avisos, selos dos anúncios, saldo e destaques do Instagram chegam
 escritos pela API. Regra que decide o que dizer ao cliente não entra neste repositório, que é público.
 
-O navegador guarda o tema e, com a API ligada, a sessão, que some ao fechar a aba.
+O navegador guarda o tema e, com a API ligada, o acesso do link e a sessão, que somem ao fechar a aba.
+
+Para avaliar o layout com dados fictícios, mesmo com a API ligada, abra `/painel-meta-ads-v2/?exemplo`.
+A cliente entra por um link individual (`#k=`). **Link de cliente nunca entra em commit, PR ou comentário.**
 
 ## O que este projeto não tem, de propósito
 
