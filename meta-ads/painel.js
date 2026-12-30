@@ -67,12 +67,34 @@ function tanque(){
   $('tanque').innerHTML=folha(28,z.dias,l[0].dias);
   $('rVal').textContent=recarga?'+ '+rs0(z.valor):'arraste';r.style.setProperty('--v',recarga/r.max*100+'%');r.setAttribute('aria-valuetext',rs0(z.valor));$('sim').innerHTML=TX(z.texto);
 }
-/* linha miúda dos cartões de número */
-function fio(x){
-  const l=D.diario.map(d=>x.v(d));if(l.length<3||l.filter(isFinite).length<l.length/2)return'<svg class="fio" aria-hidden="true"></svg>';
-  const v=l.map(z=>isFinite(z)?z:0),mx=Math.max(...v,.01),p=v.map((z,i)=>(i?'L':'M')+(i/(v.length-1)*100).toFixed(1)+' '+(30-z/mx*27).toFixed(1)).join('');
-  return`<svg class="fio" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path d="${p}L100 32L0 32Z" fill="currentColor" opacity=".16"/><path d="${p}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+/* cartão de número do período: valor, barra com a marca do período anterior e uma linha de leitura */
+function cartaoN(k){
+  const a=D.resumo.atual,b=D.resumo.anterior,z=kp(k),x=z.v(a),y=z.v(b),mx=Math.max(isFinite(x)?x:0,isFinite(y)?y:0),w=v=>mx&&isFinite(v)?v/mx*96:0;
+  return`<button data-met="${k}" aria-pressed="${k==met}"><span>${z.n}</span><b class="n" data-c="${k}">${val(k,a)}</b><i class="reg"><i style="--w:${w(x)}%"></i>${isFinite(y)?`<u style="--m:${w(y)}%"></u>`:''}</i>${delta(z,a,b)}<small class="q">${isFinite(y)?'antes: '+z.f(y):z.d}</small></button>`;
 }
+/* números de um dia fechado e médias que não mudam com o período escolhido */
+const DSL=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],conv=i=>BASE.conta[i]?.[3]||0;
+function semana(){ // média de conversas por dia da semana, nos últimos 28 dias fechados
+  const de=Math.max(0,HJ-28),l=Array.from({length:7},()=>[0,0]);for(let i=de;i<HJ;i++){const d=dt(isoD(i)).getDay();l[d][0]+=conv(i);l[d][1]++}
+  const m=[1,2,3,4,5,6,0].filter(d=>l[d][1]).map(d=>({d,v:l[d][0]/l[d][1]}));return m.length<7||!m.some(z=>z.v>0)?null:{m,n:HJ-de,alto:m.reduce((p,z)=>z.v>p.v?z:p),baixo:m.reduce((p,z)=>z.v<p.v?z:p)};
+}
+function heroi(){
+  const i=HJ-1;if(i<0)return'';const v=BASE.conta[i],d=dt(isoD(i)),de=Math.max(0,i-14),nd=i-de,md=nd?Array.from({length:nd},(_,k)=>conv(de+k)).reduce((p,z)=>p+z,0)/nd:0,df=md?(v[3]/md-1)*100:NaN,S=LT?.saldo,h=BASE.conta[HJ],o=orc();
+  const mel=D.diario.reduce((p,z)=>z.conversas>(p?.conversas||0)?z:p,null),sem=D.diario.filter(z=>!(z.gasto>0)).length,dd=dt(mel?.data||'2000-01-01');
+  return`<section class="heroi"><p class="on"><i></i>Ontem, ${DSL[d.getDay()].toLowerCase()}, ${dc(d)}</p><div class="gigante"><b class="n">${nf(v[3])}</b><span>${v[3]==1?'conversa':'conversas'}<br>no WhatsApp</span></div>
+  <p class="cmpr">${isFinite(df)?`<em class="${Math.abs(df)<.5?'':df>0?'b':'r'}">${Math.abs(df)<.5?'na média':`${nf(Math.abs(df))}% ${df>0?'acima':'abaixo'} da média`}</em> normal: <b>${nf(md,md<10?1:0)} por dia</b>`:''}</p>
+  <div class="dupla"><a href="#hoje"><span>Hoje, até ${BASE.lido.slice(11,13)}h${BASE.lido.slice(14,16)}</span><b class="n">${pl(h[3],'conversa','conversas')}</b><small>${rs0(h[0])}${o?` de ${rs0(o)}`:''} gastos</small>${o?`<i class="reg"><i style="--w:${Math.min(100,h[0]/o*100)}%"></i></i>`:''}</a><a class="so-comp" href="#campanhas"><span>Cada conversa de ontem</span><b class="n">${v[3]?rs(v[0]/v[3]):'nenhuma'}</b><small>gasto do dia dividido pelas conversas</small></a><a class="so-cel" href="#avisos"><span>${S?TX(S.titulo):'Saldo'}</span><b class="n">${S?rs0(S.valor):LE=='lendo'?'lendo':'indisponível'}</b>${S?`<em>${TX(S.curto)}</em>`:''}</a></div>
+  <dl>${[['Gasto de ontem',rs(v[0])],['Melhor dia do período',mel?`${DSL[dd.getDay()].slice(0,3).toLowerCase()} ${dc(dd)}, ${nf(mel.conversas)}`:'nenhum'],['Dias sem anúncio no período',sem?nf(sem):'nenhum']].map(z=>`<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join('')}</dl></section>`;
+}
+/* frases curtas de leitura: só contam o que os números mostram */
+function frases(W){
+  const a=D.resumo.atual,b=D.resumo.anterior,p=(x,y)=>(x/y-1)*100,L=[],c=p(a.conversas,b.conversas),u=p(kp('cpr').v(a),kp('cpr').v(b));
+  if(isFinite(c))L.push(['camp',Math.abs(c)<.5?'Conversas <b>no mesmo ritmo</b> do período anterior':`Conversas <b>${nf(Math.abs(c))}% ${c>0?'acima':'abaixo'}</b> do período anterior`]);
+  if(isFinite(u))L.push(['cart',Math.abs(u)<.5?'Cada conversa custa <b>o mesmo</b> que antes':`Cada conversa ficou <b>${nf(Math.abs(u))}% mais ${u<0?'barata':'cara'}</b>`]);
+  if(W)L.push(['hora',`<b>${DSL[W.alto.d]}</b> é o melhor dia (média ${nf(W.alto.v,1)}) e <b>${DSL[W.baixo.d].toLowerCase()}</b> o mais fraco (${nf(W.baixo.v,1)})`]);
+  return L.map(z=>`<p>${ic(z[0])}<span>${z[1]}</span></p>`).join('');
+}
+
 /* rosca: para onde foi o dinheiro */
 const CORES=['var(--traco)','var(--dois)','var(--tinta)','var(--antes)'];
 function rosca(){
@@ -87,8 +109,6 @@ function funil(){
   const a=D.resumo.atual,cada=(x,y)=>y?Math.max(1,Math.round(x/y)):0,k1=cada(a.impressoes,a.cliques),k2=cada(a.cliques,a.conversas);
   return`<section class="placa"><div class="tit"><h2>Do anúncio à conversa</h2></div><div class="funil"><div><b class="n">${nf(a.impressoes)}</b><span>vezes o anúncio apareceu</span></div><p>${k1?`a cada ${pl(k1,'vez','vezes')}, 1 clique`:'nenhum clique ainda'}</p><div><b class="n">${nf(a.cliques)}</b><span>${Math.round(a.cliques)==1?'clique':'cliques'} no anúncio</span></div><p>${k2?`a cada ${pl(k2,'clique','cliques')}, 1 conversa`:'nenhuma conversa ainda'}</p><div><b class="n">${nf(a.conversas)}</b><span>${Math.round(a.conversas)==1?'conversa':'conversas'} no WhatsApp</span></div></div><small class="q">A venda acontece depois, no atendimento, e não aparece aqui.</small></section>`;
 }
-/* quanto do limite de hoje já foi gasto */
-const usoHoje=()=>{const g=BASE.conta[HJ][0],o=orc();return o?`<div class="uso"><div><span>Gasto hoje</span><b>${rs0(g)} de ${rs0(o)}</b></div><i style="--w:${Math.min(100,g/o*100)}%"></i></div>`:''};
 /* vigia de verba: saldo, gasto de cada dia e até quando dura */
 function vigia(){
   const S=LT?.saldo,rc=S?.recargas?.length>1;recarga=rc?Math.min(recarga,S.recargas.length-1):0;
@@ -101,17 +121,19 @@ function vigia(){
 const T={
 visao(){
   const a=D.resumo.atual,b=D.resumo.anterior,S=LT?.saldo,P=LT?.prioridades,L=avisos();
-  const tile=k=>{const z=kp(k);return`<button data-met="${k}" aria-pressed="${k==met}"><span>${z.n}</span><b class="n" data-c="${k}">${z.f(z.v(a))}</b>${delta(z,a,b)}${fio(z)}</button>`};
   const mini=k=>{const z=kp(k);return`<button data-met="${k}" aria-pressed="${k==met}"><span>${z.n}</span><b class="n" data-c="${k}">${z.f(z.v(a))}</b><small class="q">${z.d}</small></button>`};
-  const pod=D.anuncios.filter(ehConv).sort((p,r)=>r.m.conversas-p.m.conversas).slice(0,3);
+  const pod=D.anuncios.filter(ehConv).sort((p,r)=>r.m.conversas-p.m.conversas).slice(0,5);
+  const W=semana(),mw=W?W.alto.v:1,ant=D.temAnt?', comparado com '+(D.n==1?'o dia anterior':`os ${D.n} dias anteriores`):'';
   return`<div class="cabe curto"><div><h1 tabindex="-1">${pl(a.conversas,'conversa','conversas')} no WhatsApp ${noP()}</h1></div></div>
-  <div class="painel"><section class="sal ouro verba"><h2>${S?TX(S.titulo):'Saldo'}</h2>${S?`<div class="n">${rs0(S.valor)}</div><p class="ate">${TX(S.texto)}</p><div class="folha" role="img" aria-label="O saldo cobre cerca de ${nf(S.dias,1)} dos próximos 14 dias">${folha(14,S.dias)}</div><small>Quadro escuro é dia com verba.</small>`:espera()}${usoHoje()}<a class="bt" href="#avisos">Abrir o vigia de verba</a></section>
-  <div class="tiles">${['gasto','conversas','cpr','alcance'].map(tile).join('')}</div>
-  <section class="placa gr"><div class="corpo"><div class="leg"><b id="gNome"></b><span><i></i>Este período</span><span><i class="a"></i>Anterior</span></div>
+  <div class="painel">${heroi()}<section class="placa resumo"><header><h2>O período até agora</h2><p class="p q">${faixaP(PER.a,PER.b)}${ant}</p></header>
+  <div class="tiles">${['gasto','conversas','cpr','alcance'].map(cartaoN).join('')}</div>
+  <a class="verba" href="#avisos"><div><span>${S?TX(S.titulo):'Saldo'}</span>${S?`<b class="n">${rs0(S.valor)}</b><p>${TX(S.texto)}</p>`:espera()}</div>${S?`<div><div class="folha" role="img" aria-label="O saldo cobre cerca de ${nf(S.dias,1)} dos próximos 14 dias">${folha(14,S.dias)}</div><small>Quadro escuro é dia com verba</small></div>`:''}<u>Abrir o vigia de verba</u></a>
+  <div class="ler"><div class="frases">${frases(W)}</div>${W?`<div class="sema"><header><span>Conversas por dia da semana</span><b>${DSL[W.alto.d]} puxa a semana</b></header><div role="img" aria-label="${W.m.map(z=>DSL[z.d]+': '+nf(z.v,1)).join(', ')}">${W.m.map(z=>`<span class="${z==W.alto?'alto':''}"><small>${nf(z.v,z.v<10?1:0)}</small><i style="--h:${z.v/mw*100}%"></i><small>${DSL[z.d].slice(0,3)}</small></span>`).join('')}</div><small class="q">Média dos últimos ${W.n} dias fechados</small></div>`:''}</div></section></div>
+  <div class="g v4"><section class="placa gr"><div class="corpo"><div class="leg"><b id="gNome"></b><span><i></i>Este período</span><span><i class="a"></i>Anterior</span></div>
     <div class="graf" id="graf"><svg id="svg" tabindex="0" role="img" aria-label="Gráfico por dia. Use as setas para percorrer e Enter para abrir o dia."></svg><div class="dica" id="dica" hidden></div></div>
-    <div class="dia" id="dia" hidden></div></div><div class="sec">${['ctr','cpm','cpc','freq'].map(mini).join('')}</div></section></div>
-  <div class="g v3">${rosca()}${funil()}<section class="placa"><div class="tit"><h2>O que fazer agora</h2>${L.length?`<a href="#avisos">Ver ${pl(L.length,'aviso','avisos')}</a>`:''}</div>${P?.length?`<div class="faz">${P.slice(0,3).map(z=>{const p=PRI[z.tipo]||PRI.gargalo;return`<button class="${p[0]}" ${ab(z.abre)}><span>${ic(p[2])}</span><small>${p[1]}</small><b class="n">${TX(z.destaque)}</b><p>${TX(z.titulo)}</p></button>`}).join('')}</div>`:P?'<p class="p q">Nada pedindo atenção agora.</p>':espera()}</section></div>
-  <div class="g v2"><section class="placa"><div class="tit"><h2>Criativos que mais trazem conversa</h2><a href="#criativos">Ver todos</a></div><div class="podio">${pod.map((p,i)=>`<button class="ad" data-ad="${E(p.id)}"><span class="et${i?'':' o'}">${i+1}º lugar</span>${arte(p)}<h3>${E(p.nome)}</h3><span class="p q">${pl(p.m.conversas,'conversa','conversas')}, ${val('cpr',p.m)} cada</span>${vd(p)}</button>`).join('')}</div></section>${miniIG()}</div>`},
+    <div class="dia" id="dia" hidden></div></div><div class="sec">${['ctr','cpm','cpc','freq'].map(mini).join('')}</div></section>${rosca()}</div>
+  <div class="g v3">${funil()}<section class="placa"><div class="tit"><h2>O que fazer agora</h2>${L.length?`<a href="#avisos">Ver ${pl(L.length,'aviso','avisos')}</a>`:''}</div>${P?.length?`<div class="faz">${P.slice(0,3).map(z=>{const p=PRI[z.tipo]||PRI.gargalo;return`<button class="${p[0]}" ${ab(z.abre)}><span>${ic(p[2])}</span><small>${p[1]}</small><b class="n">${TX(z.destaque)}</b><p>${TX(z.titulo)}</p></button>`}).join('')}</div>`:P?'<p class="p q">Nada pedindo atenção agora.</p>':espera()}</section>${miniIG()}</div>
+  <div class="g"><section class="placa"><div class="tit"><h2>Criativos que mais trazem conversa</h2><a href="#criativos">Ver todos</a></div><div class="podio cinco">${pod.map((p,i)=>`<button class="ad" data-ad="${E(p.id)}"><span class="et${i?'':' o'}">${i+1}º lugar</span>${arte(p)}<h3>${E(p.nome)}</h3><span class="p q">${pl(p.m.conversas,'conversa','conversas')}, ${val('cpr',p.m)} cada</span>${vd(p)}</button>`).join('')}</div></section></div>`},
 hoje(){
   const h=D.hoje,s=k=>h.horas.reduce((t,z)=>t+z[k],0),md=k=>h.media.slice(0,h.horas.length).reduce((t,z)=>t+z[k],0),o=orc(),p=Math.min(1,s('gasto')/o),pr=s('gasto')/o;
   const cmp=k=>{const x=s(k),m=md(k),z=(x/m-1)*100;return!isFinite(z)?'':Math.abs(z)<3?'no ritmo de sempre':`${nf(Math.abs(z))}% ${z>0?'acima':'abaixo'} do normal a esta hora`};
@@ -258,7 +280,7 @@ document.addEventListener('click',e=>{
   else if('reler'in d){le();tela(false)}
   else if(d.ca)abreCamp(d.ca);
   else if(d.ir){if(rota==d.ir)scrollTo({top:0,behavior:calmo?'auto':'smooth'});else location.hash=d.ir}
-  else if(d.met){met=d.met;$$('[data-met]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.met==met));grafico(1);if($('graf').getBoundingClientRect().top<60)$('graf').scrollIntoView({block:'center',behavior:calmo?'auto':'smooth'})}
+  else if(d.met){met=d.met;$$('[data-met]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.met==met));grafico(1);const gb=$('graf').getBoundingClientRect();if(gb.top<60||gb.bottom>innerHeight)$('graf').scrollIntoView({block:'center',behavior:calmo?'auto':'smooth'})}
   else if('fi'in d){filtro=d.fi;ate=0;$$('[data-fi]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.fi==filtro));galeria()}
   else if(d.gm){const n=ate;ate+=+d.gm;galeria();$$('#gal .ad')[n]?.focus({preventScroll:true})}
   else if('lm'in d){const L=$$('.lin[hidden]',b.parentNode);L.forEach(z=>z.hidden=false);b.hidden=true;L[0]?.focus({preventScroll:true})}
