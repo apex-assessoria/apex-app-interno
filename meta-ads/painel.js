@@ -2,7 +2,7 @@
 (()=>{
 const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const IC={insta:'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 7h.01',casa:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',hoje:'M13 3L5 14h6l-1 7 8-11h-6z',camp:'M4 10v4h3l8 5V5L7 10zM18.5 9a4 4 0 0 1 0 6',cria:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.5 9h.01',pub:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.500 2.800 3.500 5.500',hora:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',lupa:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500',copia:'M9 9h11v11H9zM5 15H4V4h11v1',olho:'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',atual:'M20 11a8 8 0 1 0-1 5M20 5v6h-6',tema:'M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z',mais:'M5 7h14M5 12h14M5 17h14',x:'M6 6l12 12M18 6L6 18',ok:'M5 13l4 4L19 7',baixo:'M6 9l6 6 6-6',dir:'M9 6l6 6-6 6',esq:'M15 6l-6 6 6 6',info:'M12 11v6M12 7.500h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',cart:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 13.500h.01',cmp:'M4 5h6v14H4zM14 5h6v14h-6z'};
+const IC={insta:'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 7h.01',casa:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',hoje:'M13 3L5 14h6l-1 7 8-11h-6z',camp:'M4 10v4h3l8 5V5L7 10zM18.5 9a4 4 0 0 1 0 6',cria:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.5 9h.01',pub:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.500 2.800 3.500 5.500',hora:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',lupa:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500',copia:'M9 9h11v11H9zM5 15H4V4h11v1',olho:'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',atual:'M20 11a8 8 0 1 0-1 5M20 5v6h-6',tema:'M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z',mais:'M5 7h14M5 12h14M5 17h14',x:'M6 6l12 12M18 6L6 18',ok:'M5 13l4 4L19 7',baixo:'M6 9l6 6 6-6',dir:'M9 6l6 6-6 6',esq:'M15 6l-6 6 6 6',info:'M12 11v6M12 7.500h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',cart:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 13.500h.01',cmp:'M4 5h6v14H4zM14 5h6v14h-6z',play:'M8 5l11 7-11 7z'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let D,dias=14,met='conversas',filtro='',ordem='gasto',ate=0,LG=[],oculto=false,recarga=0,LT=null,LE='',diaSel=-1,pedido=0,rota='',comp=null,mHoje='cliques',mPub='conversas',mHora='conversas',G=null,ultimo=null;
@@ -23,7 +23,7 @@ const K=[ // boa: 1 subir é bom, -1 cair é bom, 0 neutro
 const kp=k=>K.find(x=>x.k==k),val=(k,m)=>{const v=kp(k).v(m);return isFinite(v)||k=='alcance'||k=='freq'?kp(k).f(v):'nenhuma'};
 const delta=(x,a,b)=>{const p=(x.v(a)/x.v(b)-1)*100;if(!isFinite(p))return'<em class="dl">sem comparação</em>';if(Math.abs(p)<.5)return'<em class="dl">estável</em>';return`<em class="dl ${!x.boa?'':p*x.boa>0?'b':'r'}">${p>0?'▲':'▼'} ${nf(Math.abs(p))}%</em>`};
 const orc=()=>D.campanhas.reduce((s,c)=>s+c.orcamento,0);
-const arte=(a,x='')=>`<span class="arte">${pv(a)}${a.imagem?`<img data-foto="${E(a.imagem)}" alt="">`:''}${x}</span>`;
+const arte=(a,x='')=>`<span class="arte">${pv(a)}${a.imagem?`<img data-foto="${E(a.imagem)}" alt="">`:''}${a.video?`<span class="tri" aria-hidden="true">${ic('play')}</span>`:''}${x}</span>`;
 const camp=a=>D.campanhas.find(c=>c.id==a.campanha),ehConv=a=>camp(a).tipo=='conversas';
 const seg=(id,at,l,r)=>`<div class="seg" id="${id}" role="group" aria-label="${r}">${l.map(z=>`<button data-v="${z[0]}" aria-pressed="${z[0]==at}">${z[1]}</button>`).join('')}</div>`;
 const mm=l=>`<span class="mm">${l.map(z=>`<span>${z[0]}<b>${z[1]}</b></span>`).join('')}</span>`;
@@ -60,34 +60,57 @@ function dia(){
   const c=$('dia');c.hidden=diaSel<0;if(diaSel<0)return;const d=D.diario[diaSel],s=dt(d.data).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   c.innerHTML=`<header><h3>${s[0].toUpperCase()+s.slice(1)}</h3><button class="ic" id="fDia" aria-label="Fechar o dia">${ic('x')}</button></header><ul>${D.campanhas.map(k=>{const m=d.campanhas?.[k.id]||{gasto:0,conversas:0,cliques:0};return`<li><span>${E(k.nome)}</span><b>${rs(m.gasto)}</b><b>${k.tipo=='conversas'?pl(m.conversas,'conversa','conversas'):pl(m.cliques,'clique','cliques')}</b></li>`}).join('')}</ul>`;
 }
+/* próximos dias com verba: um quadro por dia, a partir de amanhã, cheio enquanto o saldo cobre */
+const folha=(n,dias,base=dias)=>Array.from({length:n},(_,i)=>{const d=new Date(iso2(BASE.hoje)+(i+1)*DIA),c=Math.max(0,Math.min(1,dias-i)),b=Math.max(0,Math.min(1,base-i));return`<span class="${b>.05?'tem':c>.05?'mais_':''}" style="--c:${(b>.05?b:c)*100}%"><small>${'DSTQQSS'[d.getUTCDay()]}</small><b>${d.getUTCDate()}</b></span>`}).join('');
 function tanque(){
-  const l=LT.saldo.recargas,z=l[recarga]||l[0],n=z.dias,b=l[0].dias,r=$('recarga');
-  $('tanque').innerHTML=Array.from({length:28},(_,i)=>`<i style="--h:${Math.max(0,Math.min(1,b-i))*100}%;--t:${Math.max(0,Math.min(1,n-i))*100}%"></i>`).join('');
+  const l=LT.saldo.recargas,z=l[recarga]||l[0],r=$('recarga');
+  $('tanque').innerHTML=folha(28,z.dias,l[0].dias);
   $('rVal').textContent=recarga?'+ '+rs0(z.valor):'arraste';r.style.setProperty('--v',recarga/r.max*100+'%');r.setAttribute('aria-valuetext',rs0(z.valor));$('sim').innerHTML=TX(z.texto);
 }
-function pontos(){
-  const s=$('pontos');if(!s)return;const m=D.resumo.atual,cl=Math.round(q(m.cliques,m.impressoes)*1000)||0,cv=Math.round(q(m.conversas,m.impressoes)*1000)||0,W=s.clientWidth;if(!W)return;
-  const co=W>520?50:25,g=W/co,li=1000/co,pos=new Map();s.setAttribute('viewBox',`0 0 ${W} ${li*g}`);s.style.height=li*g+'px';
-  for(let i=0;i<cl;i++){let p=(i*613+287)%1000;while(pos.has(p))p=(p+1)%1000;pos.set(p,i<cv)}
-  let o='',f='';for(let i=0;i<1000;i++){const c=`cx="${((i%co+.5)*g).toFixed(1)}" cy="${((Math.floor(i/co)+.5)*g).toFixed(1)}"`;if(!pos.has(i))o+=`<circle class="k0" ${c} r="${g*.2}" fill="var(--linha)"/>`;else f+=pos.get(i)?`<circle class="k2" ${c} r="${g*.85}" fill="var(--traco)" stroke="var(--placa)" stroke-width="3"/>`:`<circle class="k1" ${c} r="${g*.4}" fill="var(--tinta)"/>`}
-  s.innerHTML=o+f;
+/* linha miúda dos cartões de número */
+function fio(x){
+  const l=D.diario.map(d=>x.v(d));if(l.length<3||l.filter(isFinite).length<l.length/2)return'<svg class="fio" aria-hidden="true"></svg>';
+  const v=l.map(z=>isFinite(z)?z:0),mx=Math.max(...v,.01),p=v.map((z,i)=>(i?'L':'M')+(i/(v.length-1)*100).toFixed(1)+' '+(30-z/mx*27).toFixed(1)).join('');
+  return`<svg class="fio" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path d="${p}L100 32L0 32Z" fill="currentColor" opacity=".16"/><path d="${p}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+/* rosca: para onde foi o dinheiro */
+const CORES=['var(--traco)','var(--dois)','var(--tinta)','var(--antes)'];
+function rosca(){
+  const t=D.resumo.atual.gasto,C=[...D.campanhas].filter(c=>c.m.gasto>0).sort((a,b)=>b.m.gasto-a.m.gasto),L=C.slice(0,C.length>4?3:4).map((c,i)=>({n:c.nome,g:c.m.gasto,c:c.m.conversas,id:c.id,cor:CORES[i]})),o=C.slice(L.length);
+  if(o.length)L.push({n:pl(o.length,'outra campanha','outras campanhas'),g:o.reduce((z,c)=>z+c.m.gasto,0),c:o.reduce((z,c)=>z+c.m.conversas,0),cor:CORES[3]});
+  if(D.fora.campanhas>.5)L.push({n:'Campanhas já pausadas',g:D.fora.campanhas,c:D.fora.conv,cor:'var(--linha)'});
+  let ac=0;const f=L.map(z=>{const p=q(z.g,t)*100,d=`<circle cx="60" cy="60" r="48" pathLength="100" stroke="${z.cor}" stroke-dasharray="${Math.max(0,p-(L.length>1?1.2:0))} 200" stroke-dashoffset="${-ac}"/>`;ac+=p;return d}).join('');
+  return`<section class="placa"><div class="tit"><h2>Para onde foi o dinheiro</h2><a href="#campanhas">Ver todas</a></div>${L.length?`<div class="rosca"><div><svg viewBox="0 0 120 120" role="img" aria-label="${L.map(z=>`${E(z.n)}: ${nf(q(z.g,t)*100)}%`).join(', ')}"><g transform="rotate(-90 60 60)">${f}</g></svg><span><small class="q">Investido</small><b class="n">${oculto?rs(t):rs0(t)}</b></span></div><ul>${L.map(z=>`<li><button ${z.id?`data-ca="${E(z.id)}"`:'data-ir="campanhas"'}><i style="background:${z.cor}"></i><span>${E(z.n)}<small class="q">${z.c?rs(z.g/z.c)+' por conversa':'sem conversas'}</small></span><b class="n">${nf(q(z.g,t)*100)}%</b></button></li>`).join('')}</ul></div>`:'<p class="q">Não houve gasto neste período.</p>'}</section>`;
+}
+/* funil: do anúncio à conversa. As larguras são só o desenho do funil, os números é que contam */
+function funil(){
+  const a=D.resumo.atual,cada=(x,y)=>y?Math.max(1,Math.round(x/y)):0,k1=cada(a.impressoes,a.cliques),k2=cada(a.cliques,a.conversas);
+  return`<section class="placa"><div class="tit"><h2>Do anúncio à conversa</h2></div><div class="funil"><div><b class="n">${nf(a.impressoes)}</b><span>vezes o anúncio apareceu</span></div><p>${k1?`a cada ${pl(k1,'vez','vezes')}, 1 clique`:'nenhum clique ainda'}</p><div><b class="n">${nf(a.cliques)}</b><span>${Math.round(a.cliques)==1?'clique':'cliques'} no anúncio</span></div><p>${k2?`a cada ${pl(k2,'clique','cliques')}, 1 conversa`:'nenhuma conversa ainda'}</p><div><b class="n">${nf(a.conversas)}</b><span>${Math.round(a.conversas)==1?'conversa':'conversas'} no WhatsApp</span></div></div><small class="q">A venda acontece depois, no atendimento, e não aparece aqui.</small></section>`;
+}
+/* quanto do limite de hoje já foi gasto */
+const usoHoje=()=>{const g=BASE.conta[HJ][0],o=orc();return o?`<div class="uso"><div><span>Gasto hoje</span><b>${rs0(g)} de ${rs0(o)}</b></div><i style="--w:${Math.min(100,g/o*100)}%"></i></div>`:''};
+/* vigia de verba: saldo, gasto de cada dia e até quando dura */
+function vigia(){
+  const S=LT?.saldo,rc=S?.recargas?.length>1;recarga=rc?Math.min(recarga,S.recargas.length-1):0;
+  const de=Math.max(0,HJ-14),l=BASE.conta.slice(de,HJ).map((v,i)=>({d:dt(isoD(de+i)),g:v[0]})),mx=Math.max(...l.map(z=>z.g),orc(),1),com=l.filter(z=>z.g>0),md=q(com.reduce((t,z)=>t+z.g,0),com.length),sem=l.length-com.length;
+  return`<div class="g vig"><section class="sal ouro"><h2>${S?TX(S.titulo):'Saldo'}</h2>${S?`<div class="n">${rs0(S.valor)}</div><p class="ate">${TX(S.texto)}</p>${rc?`<div class="folha" id="tanque" role="img" aria-label="O saldo cobre cerca de ${nf(S.dias,1)} dos próximos 28 dias"></div><label for="recarga">E se eu recarregar? <b id="rVal"></b></label><input type="range" id="recarga" min="0" max="${S.recargas.length-1}" step="1" value="${recarga}"><p class="sim" id="sim"></p>`:`<div class="folha">${folha(28,S.dias)}</div>`}${S.nota?`<button class="p lkp" ${ab(S.abre)}>${TX(S.nota)}</button>`:''}`:espera()+(LT?.detalhes?.saldo?'<button class="p lkp" data-det="saldo">Entenda por quê</button>':'')}</section>
+  <section class="placa gd"><div class="tit"><h2>Gasto de cada dia</h2></div><div class="tres"><div><span class="p">Média por dia</span><b class="n">${isFinite(md)?rs(md):'sem gasto'}</b><small class="q">nos dias com anúncio no ar</small></div><div><span class="p">Limite por dia</span><b class="n">${rs(orc())}</b><small class="q">soma das campanhas ativas</small></div><div><span class="p">Dias parados</span><b class="n">${nf(sem)}</b><small class="q">sem gasto nos últimos ${l.length}</small></div></div>
+  <div class="gdb" role="img" aria-label="Gasto por dia nos últimos ${l.length} dias">${l.map((z,i)=>`<span class="${z.g>0?'':'zero'}" title="${dc(z.d)}: ${rs(z.g)}"><i style="--h:${z.g/mx*100}%;animation-delay:${i*22}ms"></i><small>${z.d.getDate()}</small></span>`).join('')}</div><small class="q">Últimos ${l.length} dias fechados. ${sem?'O traço vermelho marca dia sem anúncio no ar.':'Houve anúncio no ar em todos eles.'}</small></section></div>`;
 }
 
 const T={
 visao(){
-  const a=D.resumo.atual,b=D.resumo.anterior,x=kp('cpr'),df=x.v(a)-x.v(b),L=avisos(),S=LT?.saldo,rc=S?.recargas?.length>1;recarga=rc?Math.min(recarga,S.recargas.length-1):0;
-  const tile=(z,g)=>`<button data-met="${z.k}" aria-pressed="${z.k==met}"><span>${z.n}</span><b class="n" data-c="${z.k}">${z.f(z.v(a))}</b>${delta(z,a,b)}${g?'':` <small class="q">${z.d}</small>`}</button>`;
-  const cl=Math.round(q(a.cliques,a.impressoes)*1000)||0,cv=Math.round(q(a.conversas,a.impressoes)*1000)||0;
+  const a=D.resumo.atual,b=D.resumo.anterior,S=LT?.saldo,P=LT?.prioridades,L=avisos();
+  const tile=k=>{const z=kp(k);return`<button data-met="${k}" aria-pressed="${k==met}"><span>${z.n}</span><b class="n" data-c="${k}">${z.f(z.v(a))}</b>${delta(z,a,b)}${fio(z)}</button>`};
+  const mini=k=>{const z=kp(k);return`<button data-met="${k}" aria-pressed="${k==met}"><span>${z.n}</span><b class="n" data-c="${k}">${z.f(z.v(a))}</b><small class="q">${z.d}</small></button>`};
   const pod=D.anuncios.filter(ehConv).sort((p,r)=>r.m.conversas-p.m.conversas).slice(0,3);
-  return`<div class="cabe"><div><h1 tabindex="-1">${pl(a.conversas,'conversa','conversas')} no WhatsApp ${noP()}</h1><p>${!isFinite(x.v(a))?'Ainda não houve conversas neste período.':`Cada uma custou ${rs(x.v(a))}`+(!isFinite(df)||oculto?'.':Math.abs(df)<.05?', o mesmo que no período anterior.':`, ${rs(Math.abs(df))} a ${df<0?'menos':'mais'} que ${antP()}.`)}</p></div></div>
-  ${blocoPri()}<div class="g v1"><section class="placa gr"><div class="abas">${K.slice(0,4).map(z=>tile(z,1)).join('')}</div>
-    <div class="corpo"><div class="leg"><b id="gNome"></b><span><i></i>Este período</span><span><i class="a"></i>Anterior</span></div>
+  return`<div class="cabe curto"><div><h1 tabindex="-1">${pl(a.conversas,'conversa','conversas')} no WhatsApp ${noP()}</h1></div></div>
+  <div class="painel"><section class="sal ouro verba"><h2>${S?TX(S.titulo):'Saldo'}</h2>${S?`<div class="n">${rs0(S.valor)}</div><p class="ate">${TX(S.texto)}</p><div class="folha" role="img" aria-label="O saldo cobre cerca de ${nf(S.dias,1)} dos próximos 14 dias">${folha(14,S.dias)}</div><small>Quadro escuro é dia com verba.</small>`:espera()}${usoHoje()}<a class="bt" href="#avisos">Abrir o vigia de verba</a></section>
+  <div class="tiles">${['gasto','conversas','cpr','alcance'].map(tile).join('')}</div>
+  <section class="placa gr"><div class="corpo"><div class="leg"><b id="gNome"></b><span><i></i>Este período</span><span><i class="a"></i>Anterior</span></div>
     <div class="graf" id="graf"><svg id="svg" tabindex="0" role="img" aria-label="Gráfico por dia. Use as setas para percorrer e Enter para abrir o dia."></svg><div class="dica" id="dica" hidden></div></div>
-    <small class="q">Toque em um dia para ver o que cada campanha fez.</small><div class="dia" id="dia" hidden></div></div>
-    <div class="sec">${K.slice(4).map(z=>tile(z)).join('')}</div>${isFinite(a.alcance)?'':`<div class="corpo" style="flex:none;border-top:1px solid var(--linha)"><p class="p q">Alcance e frequência não podem ser somados dia a dia, porque a mesma pessoa se repete. ${LE=='lendo'?'Lendo o valor deste período.':'O valor deste período não chegou.'}</p></div>`}</section>
-  <section class="sal ouro"><h2>${S?TX(S.titulo):'Saldo'}</h2>${S?`<div class="n">${rs0(S.valor)}</div><p class="ate">${TX(S.texto)}</p>${rc?`<div class="tanque" id="tanque" role="img" aria-label="Saldo cobre cerca de ${nf(S.dias,1)} dias dos próximos 28"></div><label for="recarga">E se eu recarregar? <b id="rVal"></b></label><input type="range" id="recarga" min="0" max="${S.recargas.length-1}" step="1" value="${recarga}"><p class="sim" id="sim"></p>`:''}${S.nota?`<button class="p" ${ab(S.abre)} style="text-decoration:underline;text-align:left;min-height:32px">${TX(S.nota)}</button>`:''}`:espera()+(LT?.detalhes?.saldo?'<button class="p" data-det="saldo" style="text-decoration:underline;text-align:left;min-height:32px">Entenda por quê</button>':'')}</section></div>
-  <div class="g v2">${dinheiro()}<section class="placa"><div class="tit"><h2>Vale saber</h2>${L.length?`<a href="#avisos">Ver ${pl(L.length,'aviso','avisos')}</a>`:''}</div><div class="avs">${LT?.avisos?L.filter(z=>z.resumo).slice(0,5).map(av).join('')||'<p class="p q">Nada a destacar neste período.</p>':espera()}</div></section></div>
-  <section class="placa mil g"><div><h2>De cada mil exibições, ${pl(cl,'vira clique','viram clique')}${cv?` e ${pl(cv,'vira conversa','viram conversa')}`:''}</h2><ul id="etapas">${[['Viram',a.impressoes],['Clicaram',a.cliques],['Chamaram',a.conversas]].map((z,i)=>`<li><button data-et="${i}"><i></i>${z[0]}${i?`<span class="pc">${nf(q(z[1],[a.impressoes,a.cliques][i-1])*100||0,i==1?2:0)}% ${i==1?'de quem viu':'de quem clicou'}</span>`:''}<b class="n">${nf(z[1])}</b></button></li>`).join('')}</ul><p class="fim">Vendas não chegam por esta conexão. Para saber quanto cada real vendeu, falta ligar o controle do atendimento.</p></div><svg id="pontos" role="img" aria-label="Mil pontos: ${cl} cliques e ${cv} conversas"></svg></section>
+    <div class="dia" id="dia" hidden></div></div><div class="sec">${['ctr','cpm','cpc','freq'].map(mini).join('')}</div></section></div>
+  <div class="g v3">${rosca()}${funil()}<section class="placa"><div class="tit"><h2>O que fazer agora</h2>${L.length?`<a href="#avisos">Ver ${pl(L.length,'aviso','avisos')}</a>`:''}</div>${P?.length?`<div class="faz">${P.slice(0,3).map(z=>{const p=PRI[z.tipo]||PRI.gargalo;return`<button class="${p[0]}" ${ab(z.abre)}><span>${ic(p[2])}</span><small>${p[1]}</small><b class="n">${TX(z.destaque)}</b><p>${TX(z.titulo)}</p></button>`}).join('')}</div>`:P?'<p class="p q">Nada pedindo atenção agora.</p>':espera()}</section></div>
   <div class="g v2"><section class="placa"><div class="tit"><h2>Criativos que mais trazem conversa</h2><a href="#criativos">Ver todos</a></div><div class="podio">${pod.map((p,i)=>`<button class="ad" data-ad="${E(p.id)}"><span class="et${i?'':' o'}">${i+1}º lugar</span>${arte(p)}<h3>${E(p.nome)}</h3><span class="p q">${pl(p.m.conversas,'conversa','conversas')}, ${val('cpr',p.m)} cada</span>${vd(p)}</button>`).join('')}</div></section>${miniIG()}</div>`},
 hoje(){
   const h=D.hoje,s=k=>h.horas.reduce((t,z)=>t+z[k],0),md=k=>h.media.slice(0,h.horas.length).reduce((t,z)=>t+z[k],0),o=orc(),p=Math.min(1,s('gasto')/o),pr=s('gasto')/o;
@@ -113,7 +136,7 @@ horarios(){
   return`<div class="cabe"><div><h1 tabindex="-1" id="hT"></h1><p>Bom momento para ter alguém pronto para responder no WhatsApp.</p></div>${seg('sHora',mHora,[['conversas','Conversas'],['cliques','Cliques']],'Métrica')}</div><section class="placa"><div class="calor" id="calor"></div><div class="leitura"><p id="lei"></p><span class="esc">menos <i></i> mais</span></div></section>`},
 avisos(){
   const L=avisos(),g=[['agir','Pede atenção'],['saber','Bom saber'],['bom','Indo bem']];
-  return`<div class="cabe"><div><h1 tabindex="-1">${!LT?.avisos?'Avisos':L.some(a=>a.tipo=='agir')?pl(L.filter(a=>a.tipo=='agir').length,'ponto pede atenção','pontos pedem atenção'):'Nada pedindo atenção agora'}</h1><p>Avisos sobre o período escolhido. Toque para abrir o que cada um cita.</p></div></div>${LT?.avisos?'':`<section class="placa">${espera()}</section>`}<div class="g" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">${g.map(z=>{const l=L.filter(a=>a.tipo==z[0]);return l.length?`<section class="placa"><div class="tit"><h2>${z[1]}</h2></div><div class="avs">${l.map(av).join('')}</div></section>`:''}).join('')}</div>`}
+  return`<div class="cabe"><div><h1 tabindex="-1">${!LT?.avisos?'Avisos':L.some(a=>a.tipo=='agir')?pl(L.filter(a=>a.tipo=='agir').length,'ponto pede atenção','pontos pedem atenção'):'Nada pedindo atenção agora'}</h1><p>Avisos sobre o período escolhido. Toque para abrir o que cada um cita.</p></div></div>${vigia()}${blocoPri()}${LT?.avisos?'':`<section class="placa">${espera()}</section>`}<div class="g" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">${g.map(z=>{const l=L.filter(a=>a.tipo==z[0]);return l.length?`<section class="placa"><div class="tit"><h2>${z[1]}</h2></div><div class="avs">${l.map(av).join('')}</div></section>`:''}).join('')}</div>`}
 };
 /* muitos criativos: mostra os primeiros e abre o resto aos poucos. Quem a API marca com poucos dados vai para o fim das ordens de custo e CTR */
 const LOTE=()=>innerWidth>1180?[12,15]:[13,12],PAR=5;
@@ -149,18 +172,19 @@ function conta(){ // números sobem ao entrar
   if(calmo||oculto)return;const t0=performance.now(),L=$$('[data-c]').map(e=>({e,x:kp(e.dataset.c)})).filter(z=>isFinite(z.x.v(D.resumo.atual)));
   const vai=t=>{const p=Math.min(1,(t-t0)/650),k=1-(1-p)**3;L.forEach(z=>z.e.textContent=z.x.f(z.x.v(D.resumo.atual)*(p<1?.55+.45*k:1)));if(p<1&&!oculto)requestAnimationFrame(vai)};requestAnimationFrame(vai);
 }
-const pos={visao(a){if($('tanque')){tanque();$('recarga').oninput=e=>{recarga=+e.target.value;tanque()}}grafico(a);pontos();dia();if(a)conta();
+const pos={visao(a){grafico(a);dia();if(a)conta();
    const s=$('svg'),ix=e=>Math.round((e.clientX-s.getBoundingClientRect().left-G.X(0))/((G.X(G.n-1)-G.X(0))||1)*(G.n-1)),abreDia=()=>{diaSel=diaSel==G.i?-1:G.i;dia();if(diaSel<0)pousa()};
    s.onpointermove=e=>mira(ix(e));s.onpointerleave=pousa;s.onblur=pousa;s.onclick=e=>{mira(ix(e));abreDia()};s.onkeydown=e=>{const p={ArrowLeft:-1,ArrowRight:1}[e.key];if(p){e.preventDefault();mira(G.i+($('dica').hidden?0:p))}else if(e.key=='Enter')abreDia()};
-   obs.disconnect();obs.observe($('graf'));obs.observe($('pontos'));$$('#etapas button').forEach(b=>{b.onmouseenter=b.onfocus=()=>$('pontos').setAttribute('class','f'+b.dataset.et);b.onmouseleave=b.onblur=()=>$('pontos').removeAttribute('class')})},
+   obs.disconnect();obs.observe($('graf'))},
+  avisos(){if($('recarga')){tanque();$('recarga').oninput=e=>{recarga=+e.target.value;tanque()}}},
   hoje:horas,publico,horarios:calor,instagram:insta,criativos(){galeria();$('ordem').onchange=e=>{ordem=e.target.value;ate=0;galeria()}}};
-let larg='';const obs=new ResizeObserver(()=>{if(!$('graf')||!$('pontos'))return;const w=$('graf').clientWidth+'x'+$('graf').clientHeight+'x'+$('pontos').clientWidth;if(w!=larg){larg=w;grafico();pontos()}});
+let larg='';const obs=new ResizeObserver(()=>{if(!$('graf'))return;const w=$('graf').clientWidth+'x'+$('graf').clientHeight;if(w!=larg){larg=w;grafico()}});
 
-const TELAS=[['visao','Visão geral','casa'],['hoje','Hoje','hoje'],['campanhas','Campanhas','camp'],['criativos','Criativos','cria'],0,['instagram','Seu Instagram','insta'],['publico','Público','pub'],['horarios','Horários','hora'],0,['avisos','Avisos','sino']];
+const TELAS=[['visao','Visão geral','casa'],['avisos','Avisos','sino'],['hoje','Hoje','hoje'],['campanhas','Campanhas','camp'],0,['criativos','Criativos','cria'],['instagram','Seu Instagram','insta'],['publico','Público','pub'],['horarios','Horários','hora']];
 function menu(){
   const n=avisos().filter(a=>a.tipo=='agir').length,li=(t,c)=>`<a href="#${t[0]}" ${t[0]==rota?'aria-current="page"':''}>${ic(t[2])}${t[1]}${c&&t[0]=='avisos'&&n?`<span class="cont">${n}</span>`:''}</a>`;
   $('nav').innerHTML=TELAS.map(t=>t?li(t,1):'<hr>').join('');
-  $('pe').innerHTML=TELAS.slice(0,4).map(t=>li([t[0],t[1].replace(' geral',''),t[2]])).join('')+`<button id="bMais" ${['instagram','publico','horarios','avisos'].includes(rota)?'aria-current="page"':''}>${ic('mais')}Mais${n?'<em></em>':''}</button>`;
+  $('pe').innerHTML=TELAS.slice(0,4).map(t=>`<a href="#${t[0]}" ${t[0]==rota?'aria-current="page"':''}>${ic(t[2])}${t[1].replace(' geral','')}${t[0]=='avisos'&&n?'<em></em>':''}</a>`).join('')+`<button id="bMais" ${['criativos','instagram','publico','horarios'].includes(rota)?'aria-current="page"':''}>${ic('mais')}Mais</button>`;
   const S=LT?.saldo;$('reserva').innerHTML=`<small class="q">${S?TX(S.titulo):'Saldo'}</small><b class="n">${S?rs0(S.valor):LE=='lendo'?'lendo':'indisponível'}</b>${S?`<i style="--w:${Math.min(100,S.dias/14*100)}%"></i><small class="q">${TX(S.curto)}</small>`:''}`;
 }
 function tela(anima=true){
@@ -177,7 +201,7 @@ function gaveta(h,larga){const g=$('gav');g.className=larga?'larga':'';g.innerHT
 function abreAd(id){
   const L=rota=='criativos'&&LG.some(z=>z.id==id)?LG:D.anuncios.filter(z=>z.m.impressoes>0||z.id==id),i=L.findIndex(z=>z.id==id),a=L[i],c=camp(a),s=c.conjuntos.find(z=>z.id==a.conjunto),cv=ehConv(a),m=D.resumo.atual,ser=(a.diario||[]).map(d=>cv?d.conversas:d.cliques),mx=Math.max(...ser,1);
   const nx=k=>E(L[(i+k+L.length)%L.length].id);
-  gaveta(topo(`${i+1} de ${L.length}`,`<button class="ic" data-ad="${nx(-1)}" id="aAnt" aria-label="Criativo anterior">${ic('esq')}</button><button class="ic" data-ad="${nx(1)}" id="aPro" aria-label="Próximo criativo">${ic('dir')}</button>`)+`<div class="jc">${arte(a,`<span class="et">${E(a.formato)}</span>`)}<div><h2 style="font-size:27px">${E(a.nome)}</h2><small class="q">${E(c.nome)}, conjunto ${E(s.nome)}</small><br>${a.nome_meta&&a.nome_meta!=a.nome?`<small class="q">Nome na Meta: ${E(a.nome_meta)}</small>`:''}</div>${vd(a)}${linkPv(a)}<blockquote>${E(a.texto)}</blockquote>
+  gaveta(topo(`${i+1} de ${L.length}`,`<button class="ic" data-ad="${nx(-1)}" id="aAnt" aria-label="Criativo anterior">${ic('esq')}</button><button class="ic" data-ad="${nx(1)}" id="aPro" aria-label="Próximo criativo">${ic('dir')}</button>`)+`<div class="jc">${arte(a,`<span class="et">${E(a.formato)}</span>${a.video?`<button class="toca" data-toca="${E(a.id)}" aria-label="Assistir ao vídeo"></button>`:''}`)}<p class="p q" id="vMsg" role="status" hidden></p><div><h2 style="font-size:27px">${E(a.nome)}</h2><small class="q">${E(c.nome)}, conjunto ${E(s.nome)}</small><br>${a.nome_meta&&a.nome_meta!=a.nome?`<small class="q">Nome na Meta: ${E(a.nome_meta)}</small>`:''}</div>${vd(a)}${linkPv(a)}<blockquote>${E(a.texto)}</blockquote>
   ${ser.length?`<div><small class="q">${cv?'Conversas':'Cliques'} por dia, ${faixaP(PER.a,PER.b)}</small><div class="mini" role="img" aria-label="${ser.join(', ')}">${ser.map(v=>`<i style="--h:${v/mx*100}%"></i>`).join('')}</div></div>`:''}
   <div class="tb">${(cv?['conversas','cpr','ctr','cpm','cpc','gasto']:['alcance','freq','ctr','cpm','cpc','gasto']).map(k=>{const x=kp(k),u=x.v(a.m),t=x.v(m),som=['conversas','gasto','alcance'].includes(k),d=x.boa&&!som&&isFinite(u)?(u-t)*x.boa:0;return`<div><span>${x.n}</span><b class="n">${val(k,a.m)}</b><small><span>${x.d}</span>${som?'':`<span>média ${x.f(t)}${d?` <em class="dl ${d>0?'b':'r'}">${d>0?'melhor':'pior'}</em>`:''}</span>`}</small></div>`}).join('')}</div></div>`);
 }
@@ -228,6 +252,7 @@ document.addEventListener('click',e=>{
   else if('denovo'in d)location.reload();
   else if(d.r)vaiR(+d.r);
   else if(d.ad){if(comp&&rota=='criativos'&&!$('gav').open){comp=comp.includes(d.ad)?comp.filter(z=>z!=d.ad):[...comp,d.ad].slice(-2);galeria();if(comp.length==2)compara()}else abreAd(d.ad)}
+  else if(d.toca)toca(d.toca,b);
   else if(d.det)gaveta(detalhe(LT.detalhes[d.det]));
   else if(d.ses)PAINEL[d.ses]();
   else if('reler'in d){le();tela(false)}
@@ -243,7 +268,7 @@ document.addEventListener('click',e=>{
   else if('m'in d){$('gav').close();if(b.id=='mCopia')copia();if(b.id=='mTema')tema()}
   else if(d.v){const g=b.parentNode;$$('button',g).forEach(z=>z.setAttribute('aria-pressed',z==b));if(g.id=='sIG'){cIG=d.v;insta()}if(g.id=='sHoje'){mHoje=d.v;horas()}if(g.id=='sPub'){mPub=d.v;publico()}if(g.id=='sHora'){mHora=d.v;calor()}}
 });
-$('gav').onclose=()=>{if(comp?.length==2){comp=[];galeria()}if(ultimo?.isConnected)ultimo.focus({preventScroll:true})};
+$('gav').onclose=()=>{$('gav').querySelector('video')?.pause();if(comp?.length==2){comp=[];galeria()}if(ultimo?.isConnected)ultimo.focus({preventScroll:true})};
 document.addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();abreBusca()}if($('gav').open){if(e.key=='ArrowRight')$('aPro')?.click();if(e.key=='ArrowLeft')$('aAnt')?.click()}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'visao';if(h!=rota&&T[h])tela()});addEventListener('popstate',()=>{const h=location.hash.slice(1)||'visao';if(h!=rota&&T[h])tela()});
 /* ===== versão 2: período, prioridades, dinheiro, Instagram e prévias ===== */
@@ -257,12 +282,6 @@ const cab=a=>{const l=(a.texto||a.titulo||a.nome).split('\n').map(z=>z.replace(/
 const pv=a=>`<span class="pv"><i>${BASE.perfil?E(BASE.perfil)+' · ':''}${E(a.formato).toLowerCase()}</i><b>${E(cab(a))}</b><u>Enviar mensagem</u></span>`;
 const PRI={risco:['risco_','Risco','cart'],oportunidade:['oport','Oportunidade','ok'],gargalo:['garg','Gargalo','info']};
 const blocoPri=()=>{const L=LT?.prioridades;if(L&&!L.length)return'';return`<section class="agora"><h2>O que fazer agora</h2>${L?`<div class="pri">${L.slice(0,3).map(z=>{const p=PRI[z.tipo]||PRI.gargalo;return`<button class="${p[0]}" ${ab(z.abre)}><small>${ic(p[2])}${p[1]}</small><span class="n">${TX(z.destaque)}</span><b class="t">${TX(z.titulo)}</b><p>${TX(z.texto)}</p><span class="f">${TX(z.acao)}</span></button>`}).join('')}</div>`:`<div class="placa">${espera()}</div>`}</section>`};
-function dinheiro(){
-  const m=D.resumo.atual,L=[...D.campanhas].filter(c=>c.m.gasto>0).sort((a,b)=>b.m.gasto-a.m.gasto).map(c=>({n:c.nome,g:c.m.gasto,c:c.m.conversas,id:c.id}));
-  if(D.fora.campanhas>.5)L.push({n:'Campanhas já pausadas',g:D.fora.campanhas,c:D.fora.conv});
-  const p=(v,t)=>nf(q(v,t)*100||0);
-  return`<section class="placa"><div class="tit"><h2>Para onde foi seu dinheiro</h2><a href="#campanhas">Ver campanhas</a></div>${L.length?`<div class="din">${L.map(z=>`<div><header><b>${E(z.n)}</b><span class="q">${z.c?rs(z.g/z.c)+' por conversa':'sem conversas'}</span></header><div class="bb"><span>Dinheiro</span><i style="--w:${p(z.g,m.gasto)}%"></i><em>${p(z.g,m.gasto)}%</em><span>Conversas</span><i class="c" style="--w:${p(z.c,m.conversas)}%"></i><em>${p(z.c,m.conversas)}%</em></div></div>`).join('')}</div><p class="p q" style="margin-top:16px">Quando a barra de conversas é maior que a de dinheiro, a campanha rende acima da média. Conversa ainda não é venda.</p>`:'<p class="q">Não houve gasto neste período.</p>'}</section>`;
-}
 /* detalhe que a API manda pronto, em blocos: título, parágrafo ou tabela */
 const detalhe=d=>topo(TX(d.titulo))+`<div class="jc">${d.blocos.map((b,i)=>b.tabela?`<table class="tab"><tr>${b.tabela[0].map(c=>`<th>${TX(c)}</th>`).join('')}</tr>${b.tabela.slice(1).map(l=>`<tr>${l.map(c=>`<td>${TX(c)}</td>`).join('')}</tr>`).join('')}</table>`:b.h?(i?`<h3>${TX(b.h)}</h3>`:`<h2>${TX(b.h)}</h2>`):`<p>${TX(b.p)}</p>`).join('')}</div>`;
 /* Instagram */
@@ -289,7 +308,7 @@ function insta(){
   $('igt').innerHTML=cartIG('Último post do feed',ultF,`${diasF?`Há ${pl(diasF,'dia','dias')} sem publicação nova no feed.`:'Publicado hoje.'}`)+cartIG('Maior destaque',L[0],`Critério: mais ${cr} entre as ${FEED.length} publicações lidas.`)+X.map(z=>cartIG(TX(z[0].etiqueta),z[1],z[0].texto)).join('');
   $('igl').innerHTML=L.map(p=>`<a ${p.u?`href="${E(p.u)}" target="_blank" rel="noopener"`:''}><span class="q">${dc(dt(p.data.slice(0,10)))}</span><b>${p.img?`<img data-foto="${E(p.img)}" alt="">`:''}${E(p.t)}</b><span>${nf(p.c)} <small class="q">curt.</small></span><span>${nf(p.m)} <small class="q">coment.</small></span>${ic('dir')}</a>`).join('');
 }
-const miniIG=()=>{if(!FEED.length)return'';const t=[...FEED].sort((a,b)=>b.c+b.m-a.c-a.m)[0];return`<section class="placa"><div class="tit"><h2>Seu Instagram</h2><a href="#instagram">Ver tudo</a></div><div class="din">${[['Último post do feed',ultF,`há ${pl(diasF,'dia','dias')}`],['Maior reação desde '+dc(dt(FEED.at(-1).data.slice(0,10))),t,quando(t)]].map(z=>`<div><small class="q">${z[0]}, ${z[2]}</small><b style="font-size:18px">${E(z[1].t)}</b><span>${reac(z[1])}</span></div>`).join('')}</div></section>`};
+const miniIG=()=>{if(!FEED.length)return'';const t=[...FEED].sort((a,b)=>b.c+b.m-a.c-a.m)[0];return`<section class="placa"><div class="tit"><h2>Seu Instagram</h2><a href="#instagram">Ver tudo</a></div><div class="din">${[['Último post do feed',ultF,`há ${pl(diasF,'dia','dias')}`],['Maior reação desde '+dc(dt(FEED.at(-1).data.slice(0,10))),t,quando(t)]].map(z=>`<div class="mig">${z[1].img?`<span><img data-foto="${E(z[1].img)}" alt=""></span>`:''}<div><small class="q">${z[0]}, ${z[2]}</small><b>${E(z[1].t)}</b><span>${reac(z[1])}</span></div></div>`).join('')}</div></section>`};
 /* seletor de datas */
 let RC=null;
 function pinCal(){
@@ -313,6 +332,16 @@ $('cal').onclick=e=>{const b=e.target.closest('button');if(e.target==$('cal'))re
   else if(b.id=='cOk'){PER={k:RC.k,a:RC.a,b:RC.b??RC.a};COMP=RC.comp;$('cal').close();carrega()}};
 const botDt=()=>{const p=preN();$('dt').innerHTML=`${ic('hora')}<span>${p?p[1]:'Personalizado'}</span><small>${faixaP(PER.a,PER.b)}</small>${ic('baixo')}`};
 const linkPv=a=>a.previa?`<a class="bt ok" style="text-decoration:none;justify-content:center" href="${E(a.previa)}" target="_blank" rel="noopener">Ver como aparece no Instagram</a>`:'';
+/* vídeo do anúncio: o endereço vence, então só é pedido no toque. Se falhar ao tocar, pede de novo uma vez */
+async function toca(id,b){
+  const cx=b.closest('.arte'),M=$('vMsg'),diz=h=>{M.hidden=!h;M.innerHTML=h},some=h=>{cx.querySelector('video')?.remove();cx.classList.remove('indo');b.hidden=false;diz(h)};
+  const v=document.createElement('video');v.playsInline=true;v.controls=true;v.preload='metadata';b.hidden=true;cx.classList.add('indo');cx.append(v);diz('Carregando o vídeo');
+  let vez=0;const busca=async()=>{vez++;try{const r=await PAINEL.video(id);if(!v.isConnected)return;
+    if(r.tipo=='video'){v.src=r.endereco;v.play().then(()=>v.isConnected&&diz(''),()=>v.isConnected&&!v.error&&diz('Toque no vídeo para começar.'))}
+    else some(`<a class="bt ok" style="text-decoration:none;justify-content:center" href="${E(r.endereco)}" target="_blank" rel="noopener noreferrer">Abrir a prévia na Meta</a><br>Este vídeo só abre na página da Meta, que pode pedir login.`)
+  }catch(e){if(v.isConnected)some(e.status==404?'Este vídeo não está disponível agora.':'Não deu para carregar o vídeo. Toque para tentar de novo.')}};
+  v.onloadeddata=()=>cx.classList.remove('indo');v.onerror=()=>{if(!v.isConnected||!v.src)return;vez<2?busca():some('Este vídeo não está disponível agora.')};busca();
+}
 const semDado=(t,p)=>`<div class="cabe"><div><h1 tabindex="-1">${t}</h1><p>${p}</p></div></div>`;
 for(const[r,k]of[['hoje','horas'],['horarios','horas'],['publico','idades']])if(BASE.falta.includes(k)){T[r]=()=>semDado('Indisponível nesta leitura','A Meta não entregou estes números agora. O restante do painel continua valendo.');delete pos[r]}
 /* fotos: pedidas só quando chegam perto da tela; sem foto, fica o cartão com o texto do anúncio */

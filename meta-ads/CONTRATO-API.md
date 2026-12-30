@@ -62,6 +62,7 @@ anúncio, verba ou campanha.
 | `GET /v1/contas` | Contas liberadas para a pessoa | `200 {"contas":[{"id","nome"}]}` |
 | `GET /v1/painel?conta=ID` | Números por dia | ver abaixo |
 | `GET /v1/leitura?conta=ID&desde=AAAA-MM-DD&ate=AAAA-MM-DD` | Textos prontos do período | ver abaixo |
+| `GET /v1/video?conta=ID&anuncio=ID` | Endereço do vídeo, pedido no toque | `200 {"tipo","endereco","vence_em"}` |
 | `GET /v1/imagens/ID` | Foto de anúncio ou publicação | os bytes da imagem |
 
 ### Números: `GET /v1/painel`
@@ -140,6 +141,13 @@ Os links de imagem da Meta vencem. O servidor baixa cada foto, guarda uma cópia
 - Só JPEG, PNG, WebP ou GIF, com `Content-Type` correto e até 1080 px de lado.
 - Pode usar `Cache-Control: private, max-age=86400`.
 - O servidor só baixa imagem de endereço que a própria Meta devolveu. Ele não aceita endereço vindo da tela.
+
+### Vídeos
+
+- `anuncios[].video` é `true` quando há vídeo para mostrar. Sem o campo, a tela não mostra o play.
+- `tipo` `video`: arquivo MP4 em HTTPS, com endereço temporário. A tela toca dentro do painel e pede outro, uma vez, se falhar.
+- `tipo` `previa`: página da Meta. A tela só oferece o link para abrir em outra aba.
+- Sem vídeo disponível, 404. A tela avisa que ele não está disponível agora.
 
 ### Origens permitidas (CORS)
 
