@@ -105,7 +105,7 @@ function todasU(){
 const medicao=c=>{const L=['Prazo','Na prática','Origem'].map((n,i)=>[n,c.medicao[i]]).filter(z=>z[1]);return L.length?`<aside class="medi"><h3>Como a Meta conta o resultado</h3>${L.map(z=>`<p><small>${z[0]}</small>${TX(z[1])}</p>`).join('')}</aside>`:''};
 
 /* API de Conversões: sem o campo na API não aparece; leitura que falhou nunca vira "não tem" */
-const capi=()=>{const z={tem:['b','Tem','A conta tem essa ligação ativa.'],nao_tem:['','Não tem','As conversas deste painel são contadas mesmo sem ela.'],nao_lido:['','Não foi possível verificar','A leitura desta informação falhou. O resto do painel não muda.']}[BASE.capi];return z?`<section class="placa g1 capi"><div><h2>API de Conversões (CAPI)</h2><b class="${z[0]}">${z[1]}</b></div><p>É uma ligação direta entre o sistema da empresa e a Meta, que pode avisar, por exemplo, quais contatos viraram venda. ${z[2]}</p></section>`:''};
+const capi=()=>{const z={tem:['b','Tem','Nos últimos 7 dias, a Meta recebeu informações por ela.'],nao_tem:['','Não tem','Nos últimos 7 dias, nada chegou por ela. As conversas deste painel são contadas mesmo assim.'],nao_lido:['','Não foi possível verificar','A leitura desta informação falhou. O resto do painel não muda.']}[BASE.capi];return z?`<section class="placa g1 capi"><div><h2>API de Conversões (CAPI)</h2><b class="${z[0]}">${z[1]}</b></div><p>É uma ligação direta entre o sistema da empresa e a Meta, que pode avisar, por exemplo, quais contatos viraram venda. ${z[2]}</p></section>`:''};
 
 /* frases curtas de leitura: só contam o que os números mostram */
 function frases(W){
