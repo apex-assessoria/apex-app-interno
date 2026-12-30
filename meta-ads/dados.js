@@ -97,6 +97,17 @@ window.PAINEL = {
   foto: id => { if (!API) return Promise.resolve(id); if (!fotos.has(id)) fotos.set(id, pede('/v1/imagens/' + encodeURIComponent(id), { cru: true }).then(b => { if (!/^image\/(jpeg|png|webp|gif)$/.test(b.type)) throw 0; return URL.createObjectURL(b) }).catch(e => { fotos.delete(id); throw e })); return fotos.get(id) },
   leitura,
   video: async id => { const r = API ? await pede(`/v1/video?conta=${encodeURIComponent(conta)}&anuncio=${encodeURIComponent(id)}`) : { tipo: 'video', endereco: new URL('fotos/exemplo.mp4', location.href).href }; if (!/^(video|previa)$/.test(r?.tipo) || (API && !https(r.endereco))) throw new Falha(200, 'fora_do_contrato', 'video'); return r },
+  /* últimas atualizações: quem mexeu na conta e o que mudou. Falha aqui não afeta o resto; item incompleto fica de fora */
+  atualizacoes: async () => {
+    const r = API ? await pede(`/v1/atualizacoes?conta=${encodeURIComponent(conta)}`) : window.EXEMPLO.atualizacoes(); if (r?.versao !== 1 || !Array.isArray(r.itens)) throw new Falha(200, 'fora_do_contrato', 'atualizacoes');
+    return { desde: /^\d{4}-\d\d-\d\d$/.test(r.desde) ? r.desde : '', itens: r.itens.filter(z => z?.titulo && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(z.em)).sort((x, y) => y.em.localeCompare(x.em)) };
+  },
+  /* prazo em que a Meta conta o resultado e de onde ele vem. null = não lido; falha aqui não afeta o resto */
+  medicao: async () => {
+    const r = API ? await pede(`/v1/medicao?conta=${encodeURIComponent(conta)}`) : window.EXEMPLO.medicao(); if (r?.versao !== 1) throw new Falha(200, 'fora_do_contrato', 'medicao');
+    const L = v => Array.isArray(v) ? v.filter(Boolean) : [], T = v => L(v).filter(z => typeof z == 'string'), re = /^\d{4}-\d\d-\d\d$/, p = r.periodo;
+    return { periodo: re.test(p?.desde) && re.test(p?.ate) ? p : null, conjuntos: L(r.atribuicao?.conjuntos).filter(z => z.nome), resultados: L(r.atribuicao?.resultados).filter(z => z.janela && Number.isFinite(z.conversas)), origem: typeof r.origem?.resultado == 'string' ? r.origem.resultado : '', textos: T(r.origem?.textos), faltou: T(r.origem?.faltou) };
+  },
   sair: async () => { try { await pede('/v1/sair', { corpo: {} }) } catch { } esquece(); location.reload() },
   trocar: () => { conta = null; guarda.por('conta'); location.reload() },
 };

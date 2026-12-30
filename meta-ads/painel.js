@@ -2,7 +2,7 @@
 (()=>{
 const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const IC={insta:'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 7h.01',casa:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',hoje:'M13 3L5 14h6l-1 7 8-11h-6z',camp:'M4 10v4h3l8 5V5L7 10zM18.5 9a4 4 0 0 1 0 6',cria:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.5 9h.01',pub:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.500 2.800 3.500 5.500',hora:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',lupa:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500',copia:'M9 9h11v11H9zM5 15H4V4h11v1',olho:'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',atual:'M20 11a8 8 0 1 0-1 5M20 5v6h-6',tema:'M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z',mais:'M5 7h14M5 12h14M5 17h14',x:'M6 6l12 12M18 6L6 18',ok:'M5 13l4 4L19 7',baixo:'M6 9l6 6 6-6',dir:'M9 6l6 6-6 6',esq:'M15 6l-6 6 6 6',info:'M12 11v6M12 7.500h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',cart:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 13.500h.01',cmp:'M4 5h6v14H4zM14 5h6v14h-6z',play:'M8 5l11 7-11 7z'};
+const IC={lapis:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',pausa:'M8 5v14M16 5v14',soma:'M12 5v14M5 12h14',insta:'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 7h.01',casa:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',hoje:'M13 3L5 14h6l-1 7 8-11h-6z',camp:'M4 10v4h3l8 5V5L7 10zM18.5 9a4 4 0 0 1 0 6',cria:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.5 9h.01',pub:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.500 2.800 3.500 5.500',hora:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',lupa:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500',copia:'M9 9h11v11H9zM5 15H4V4h11v1',olho:'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',atual:'M20 11a8 8 0 1 0-1 5M20 5v6h-6',tema:'M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z',mais:'M5 7h14M5 12h14M5 17h14',x:'M6 6l12 12M18 6L6 18',ok:'M5 13l4 4L19 7',baixo:'M6 9l6 6 6-6',dir:'M9 6l6 6-6 6',esq:'M15 6l-6 6 6 6',info:'M12 11v6M12 7.500h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',cart:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 13.500h.01',cmp:'M4 5h6v14H4zM14 5h6v14h-6z',play:'M8 5l11 7-11 7z'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let D,dias=14,met='conversas',filtro='',ordem='gasto',ate=0,LG=[],oculto=false,recarga=0,LT=null,LE='',diaSel=-1,pedido=0,rota='',comp=null,mHoje='cliques',mPub='conversas',mHora='conversas',G=null,ultimo=null;
@@ -86,6 +86,30 @@ function heroi(){
   <div class="dupla"><a href="#hoje"><span>Hoje, até ${BASE.lido.slice(11,13)}h${BASE.lido.slice(14,16)}</span><b class="n">${pl(h[3],'conversa','conversas')}</b><small>${rs0(h[0])}${o?` de ${rs0(o)}`:''} gastos</small>${o?`<i class="reg"><i style="--w:${Math.min(100,h[0]/o*100)}%"></i></i>`:''}</a><a class="so-comp" href="#campanhas"><span>Cada conversa de ontem</span><b class="n">${v[3]?rs(v[0]/v[3]):'nenhuma'}</b><small>gasto do dia dividido pelas conversas</small></a><a class="so-cel" href="#avisos"><span>${S?TX(S.titulo):'Saldo'}</span><b class="n">${S?rs0(S.valor):LE=='lendo'?'lendo':'indisponível'}</b>${S?`<em>${TX(S.curto)}</em>`:''}</a></div>
   <dl>${[['Gasto de ontem',rs(v[0])],['Melhor dia do período',mel?`${DSL[dd.getDay()].slice(0,3).toLowerCase()} ${dc(dd)}, ${nf(mel.conversas)}`:'nenhum'],['Dias sem anúncio no período',sem?nf(sem):'nenhum']].map(z=>`<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join('')}</dl></section>`;
 }
+/* últimas atualizações da conta: pedidas uma vez; sem elas, o bloco não aparece */
+let AT=null;
+const IU={verba:'cart',pausou:'pausa',ativou:'play',criou:'soma',editou:'lapis',publico:'pub'},quemU=z=>z.quem||{meta:'Meta',integracao:'Integração'}[z.origem]||'Equipe';
+const diaU=s=>{const n=HJ-Math.round((Date.parse(s.slice(0,10))-Date.parse(BASE.inicio))/864e5);return n==0?'Hoje':n==1?'Ontem':n>1&&n<7?DSL[dt(s.slice(0,10)).getDay()]+', '+dc(dt(s.slice(0,10))):dc(dt(s.slice(0,10)))};
+const itemU=(z,d)=>{const l=ab(z.abre),g=l?'button':'div',n=quemU(z);return`<${g} class="atu" ${l}><span class="quem${z.quem?'':' s'}">${z.quem?E(n[0].toUpperCase()):ic(IU[z.tipo]||'lapis')}${z.quem?`<i>${ic(IU[z.tipo]||'lapis')}</i>`:''}</span><small><b>${E(n)}</b>, ${d?diaU(z.em).toLowerCase()+' às ':''}${z.em.slice(11,13)}h${z.em.slice(14,16)}</small><b>${TX(z.titulo)}</b>${z.campanha?`<p class="cam">${ic('camp')}<span>${TX(z.campanha)}</span></p>`:''}${z.onde&&z.onde!=z.campanha?`<p>${TX(z.onde)}</p>`:''}${z.depois?`<p class="ade">${z.antes?`<s>${TX(z.antes)}</s><span>para</span>`:''}<em>${TX(z.depois)}</em></p>`:''}</${g}>`};
+function atu(){
+  const e=$('atu'),L=AT?.itens||[];if(!e)return;e.hidden=!L.length;if(!L.length)return;
+  const lim=isoD(Math.max(0,HJ-6)),n=L.filter(z=>z.em.slice(0,10)>=lim).length;
+  e.innerHTML=`<div class="tit"><div><h2>Últimas atualizações</h2><p class="p q">${n?`${pl(n,'mudança','mudanças')} na conta nos últimos 7 dias`:'Quem mexeu na conta e o que mudou'}</p></div>${L.length>4?'<button class="lk" data-atu>Ver todas</button>':''}</div><div class="atus">${L.slice(0,4).map(z=>itemU(z,1)).join('')}</div>`;
+}
+function todasU(){
+  const g=[];AT.itens.forEach(z=>{const d=z.em.slice(0,10);if(g.at(-1)?.d!=d)g.push({d,l:[]});g.at(-1).l.push(z)});
+  gaveta(topo('Últimas atualizações')+`<div class="jc">${g.map(z=>`<section class="diau"><h3>${diaU(z.d)}</h3>${z.l.map(y=>itemU(y)).join('')}</section>`).join('')}${AT.desde?`<small class="q">Mudanças feitas na conta de anúncios desde ${dc(dt(AT.desde))}.</small>`:''}</div>`);
+}
+
+/* como a Meta conta o resultado: pedido uma vez; só aparece o que a API leu */
+let ME=null;
+function medi(){
+  const e=$('medi'),m=ME;if(!e)return;e.hidden=!m||!(m.conjuntos.length||m.resultados.length||m.origem||m.textos.length);if(e.hidden)return;
+  const pz=z=>z.janela||'não informado pela Meta',C=m.conjuntos,um=C.length&&C.every(z=>pz(z)==pz(C[0])),mx=Math.max(...m.resultados.map(z=>z.conversas),1);
+  const prazo=um?`<p>Em ${C.length==1?'seu conjunto de público':`todos os ${nf(C.length)} conjuntos de público`}: <b>${TX(pz(C[0]))}</b>.</p>`:C.length?`<ul>${C.map(z=>`<li><span>${TX(z.nome)}${z.campanha_nome?`<small>${TX(z.campanha_nome)}</small>`:''}</span><b>${TX(pz(z))}</b></li>`).join('')}</ul>`:'';
+  e.innerHTML=`<div class="tit"><h2>Como a Meta conta o resultado</h2></div><div class="medi">${prazo||m.resultados.length?`<section><h3>Prazo</h3><p class="q">Até quanto tempo depois do anúncio a Meta ainda conta a conversa.</p>${prazo}${m.resultados.length?`<div class="tm">${m.resultados.map(z=>`<div><header><b>${TX(z.janela)}</b><span>${pl(z.conversas,'conversa','conversas')}</span></header><i style="--w:${z.conversas/mx*100}%"></i></div>`).join('')}</div>${m.periodo||m.resultados.length>1?`<small class="q">${m.periodo?`De ${dc(dt(m.periodo.desde))} a ${dc(dt(m.periodo.ate))}. `:''}${m.resultados.length>1?'Uma conversa pode aparecer em mais de um prazo, então as linhas não se somam.':''}</small>`:''}`:''}</section>`:''}${m.origem||m.textos.length?`<section><h3>Origem</h3>${m.origem?`<p>${TX(m.origem)}</p>`:''}${m.textos.map(z=>`<p class="q">${TX(z)}</p>`).join('')}${m.faltou.map(z=>`<small class="q">${TX(z)}</small>`).join('')}</section>`:''}</div>`;
+}
+
 /* frases curtas de leitura: só contam o que os números mostram */
 function frases(W){
   const a=D.resumo.atual,b=D.resumo.anterior,p=(x,y)=>(x/y-1)*100,L=[],c=p(a.conversas,b.conversas),u=p(kp('cpr').v(a),kp('cpr').v(b));
@@ -132,6 +156,7 @@ visao(){
   <div class="g v4"><section class="placa gr"><div class="corpo"><div class="leg"><b id="gNome"></b><span><i></i>Este período</span><span><i class="a"></i>Anterior</span></div>
     <div class="graf" id="graf"><svg id="svg" tabindex="0" role="img" aria-label="Gráfico por dia. Use as setas para percorrer e Enter para abrir o dia."></svg><div class="dica" id="dica" hidden></div></div>
     <div class="dia" id="dia" hidden></div></div><div class="sec">${['ctr','cpm','cpc','freq'].map(mini).join('')}</div></section>${rosca()}</div>
+  <section class="placa g1" id="atu" hidden></section>
   <div class="g v3">${funil()}<section class="placa"><div class="tit"><h2>O que fazer agora</h2>${L.length?`<a href="#avisos">Ver ${pl(L.length,'aviso','avisos')}</a>`:''}</div>${P?.length?`<div class="faz">${P.slice(0,3).map(z=>{const p=PRI[z.tipo]||PRI.gargalo;return`<button class="${p[0]}" ${ab(z.abre)}><span>${ic(p[2])}</span><small>${p[1]}</small><b class="n">${TX(z.destaque)}</b><p>${TX(z.titulo)}</p></button>`}).join('')}</div>`:P?'<p class="p q">Nada pedindo atenção agora.</p>':espera()}</section>${miniIG()}</div>
   <div class="g"><section class="placa"><div class="tit"><h2>Criativos que mais trazem conversa</h2><a href="#criativos">Ver todos</a></div><div class="podio cinco">${pod.map((p,i)=>`<button class="ad" data-ad="${E(p.id)}"><span class="et${i?'':' o'}">${i+1}º lugar</span>${arte(p)}<h3>${E(p.nome)}</h3><span class="p q">${pl(p.m.conversas,'conversa','conversas')}, ${val('cpr',p.m)} cada</span>${vd(p)}</button>`).join('')}</div></section></div>`},
 hoje(){
@@ -146,7 +171,7 @@ campanhas(){
   return`<div class="cabe"><div><h1 tabindex="-1">${pl(D.campanhas.length,'campanha ativa','campanhas ativas')}</h1><p>${pl(nc,'conjunto de público','conjuntos de público')} e ${pl(D.anuncios.length,'criativo','criativos')} no ar. Para onde foi cada real ${noP()}:</p></div></div>
   <div class="fatia">${D.campanhas.map(c=>`<button style="--f:${q(c.m.gasto,t)}" data-ca="${E(c.id)}"><b class="n">${nf(q(c.m.gasto,t)*100)}%</b><small>${E(c.nome)}</small></button>`).join('')}</div>
   <div>${D.campanhas.map((c,i)=>{const cv=c.tipo=='conversas';return`<details class="camp" id="k-${E(c.id)}" ${i?'':'open'}><summary><div><span class="st">Ativa</span><h2>${E(c.nome)}</h2><small class="q">${E(c.objetivo)}</small></div><dl>${[['Gasto',rs(c.m.gasto)],cv?['Conversas',nf(c.m.conversas)]:['Alcance',nf(c.m.alcance)],cv?['Por conversa',val('cpr',c.m)]:['CPM',val('cpm',c.m)],['Por dia',rs(c.orcamento)]].map(z=>`<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join('')}</dl>${ic('baixo')}</summary>
-  <div class="dentro">${c.conjuntos.map(s=>`<section class="conj"><span class="st${s.aprendizado?' ap':''}">${s.aprendizado?'Em aprendizado':'Ativo'}</span><h3>${E(s.nome)}</h3><small class="q">${E(s.publico)}</small>${mm([['Gasto',rs(s.m.gasto)],cv?['Por conversa',val('cpr',s.m)]:['Frequência',val('freq',s.m)],['CTR',val('ctr',s.m)],['CPM',val('cpm',s.m)]])}${D.anuncios.filter(a=>a.conjunto==s.id).map((a,k,l)=>`<button class="lin" ${k>=PAR&&l.length>PAR+1?'hidden':''} data-ad="${E(a.id)}">${arte(a)}<span><b>${E(a.nome)}</b><small class="q">${E(a.formato)}</small></span><span><b>${cv?nf(a.m.conversas):nf(a.m.alcance)}</b><small class="q">${cv?'conversas':'pessoas'}</small></span>${ic('dir')}</button>${k==l.length-1&&l.length>PAR+1?`<button class="bt" data-lm>Ver mais ${l.length-PAR}</button>`:''}`).join('')}</section>`).join('')}</div></details>`}).join('')}</div>`},
+  <div class="dentro">${c.conjuntos.map(s=>`<section class="conj"><span class="st${s.aprendizado?' ap':''}">${s.aprendizado?'Em aprendizado':'Ativo'}</span><h3>${E(s.nome)}</h3><small class="q">${E(s.publico)}</small>${mm([['Gasto',rs(s.m.gasto)],cv?['Por conversa',val('cpr',s.m)]:['Frequência',val('freq',s.m)],['CTR',val('ctr',s.m)],['CPM',val('cpm',s.m)]])}${D.anuncios.filter(a=>a.conjunto==s.id).map((a,k,l)=>`<button class="lin" ${k>=PAR&&l.length>PAR+1?'hidden':''} data-ad="${E(a.id)}">${arte(a)}<span><b>${E(a.nome)}</b><small class="q">${E(a.formato)}</small></span><span><b>${cv?nf(a.m.conversas):nf(a.m.alcance)}</b><small class="q">${cv?'conversas':'pessoas'}</small></span>${ic('dir')}</button>${k==l.length-1&&l.length>PAR+1?`<button class="bt" data-lm>Ver mais ${l.length-PAR}</button>`:''}`).join('')}</section>`).join('')}</div></details>`}).join('')}</div><section class="placa g1" id="medi" hidden></section>`},
 criativos(){
   return`<div class="cabe"><div><h1 tabindex="-1">${pl(D.anuncios.filter(a=>a.m.impressoes>0).length,'criativo ativo apareceu','criativos ativos apareceram')} ${noP()}</h1><p id="cDica"></p></div></div>
   <div class="ctl"><div class="chips" id="chips" role="group" aria-label="Filtrar por campanha">${[{id:'',nome:'Todos'},...D.campanhas].map(c=>`<button class="bt" data-fi="${E(c.id)}" aria-pressed="${c.id==filtro}">${E(c.nome)}</button>`).join('')}</div>
@@ -194,12 +219,12 @@ function conta(){ // números sobem ao entrar
   if(calmo||oculto)return;const t0=performance.now(),L=$$('[data-c]').map(e=>({e,x:kp(e.dataset.c)})).filter(z=>isFinite(z.x.v(D.resumo.atual)));
   const vai=t=>{const p=Math.min(1,(t-t0)/650),k=1-(1-p)**3;L.forEach(z=>z.e.textContent=z.x.f(z.x.v(D.resumo.atual)*(p<1?.55+.45*k:1)));if(p<1&&!oculto)requestAnimationFrame(vai)};requestAnimationFrame(vai);
 }
-const pos={visao(a){grafico(a);dia();if(a)conta();
+const pos={visao(a){atu();grafico(a);dia();if(a)conta();
    const s=$('svg'),ix=e=>Math.round((e.clientX-s.getBoundingClientRect().left-G.X(0))/((G.X(G.n-1)-G.X(0))||1)*(G.n-1)),abreDia=()=>{diaSel=diaSel==G.i?-1:G.i;dia();if(diaSel<0)pousa()};
    s.onpointermove=e=>mira(ix(e));s.onpointerleave=pousa;s.onblur=pousa;s.onclick=e=>{mira(ix(e));abreDia()};s.onkeydown=e=>{const p={ArrowLeft:-1,ArrowRight:1}[e.key];if(p){e.preventDefault();mira(G.i+($('dica').hidden?0:p))}else if(e.key=='Enter')abreDia()};
    obs.disconnect();obs.observe($('graf'))},
   avisos(){if($('recarga')){tanque();$('recarga').oninput=e=>{recarga=+e.target.value;tanque()}}},
-  hoje:horas,publico,horarios:calor,instagram:insta,criativos(){galeria();$('ordem').onchange=e=>{ordem=e.target.value;ate=0;galeria()}}};
+  campanhas:medi,hoje:horas,publico,horarios:calor,instagram:insta,criativos(){galeria();$('ordem').onchange=e=>{ordem=e.target.value;ate=0;galeria()}}};
 let larg='';const obs=new ResizeObserver(()=>{if(!$('graf'))return;const w=$('graf').clientWidth+'x'+$('graf').clientHeight;if(w!=larg){larg=w;grafico()}});
 
 const TELAS=[['visao','Visão geral','casa'],['avisos','Avisos','sino'],['hoje','Hoje','hoje'],['campanhas','Campanhas','camp'],0,['criativos','Criativos','cria'],['instagram','Seu Instagram','insta'],['publico','Público','pub'],['horarios','Horários','hora']];
@@ -255,6 +280,8 @@ function le(){
   const eu=pedido;LT=null;LE='lendo';
   PAINEL.leitura(isoD(PER.a),isoD(PER.b),D.temAnt,ATALHO[PER.k]).then(l=>{if(eu!=pedido)return;LT=l;LE='';junta(D,l.alcance);tela(false)},()=>{if(eu!=pedido)return;LE='erro';tela(false)});
 }
+PAINEL.atualizacoes().then(r=>{AT=r;atu()},e=>console.warn('Atualizações:',e.message));
+PAINEL.medicao().then(r=>{ME=r;medi()},e=>console.warn('Medição:',e.message));
 async function carrega(manual){
   const eu=++pedido;botDt();
   if(manual){const b=$('bAtual');b.classList.remove('gira');void b.offsetWidth;b.classList.add('gira')}
@@ -275,10 +302,11 @@ document.addEventListener('click',e=>{
   else if(d.r)vaiR(+d.r);
   else if(d.ad){if(comp&&rota=='criativos'&&!$('gav').open){comp=comp.includes(d.ad)?comp.filter(z=>z!=d.ad):[...comp,d.ad].slice(-2);galeria();if(comp.length==2)compara()}else abreAd(d.ad)}
   else if(d.toca)toca(d.toca,b);
+  else if('atu'in d)todasU();
   else if(d.det)gaveta(detalhe(LT.detalhes[d.det]));
   else if(d.ses)PAINEL[d.ses]();
   else if('reler'in d){le();tela(false)}
-  else if(d.ca)abreCamp(d.ca);
+  else if(d.ca){if($('gav').open)$('gav').close();abreCamp(d.ca)}
   else if(d.ir){if(rota==d.ir)scrollTo({top:0,behavior:calmo?'auto':'smooth'});else location.hash=d.ir}
   else if(d.met){met=d.met;$$('[data-met]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.met==met));grafico(1);const gb=$('graf').getBoundingClientRect();if(gb.top<60||gb.bottom>innerHeight)$('graf').scrollIntoView({block:'center',behavior:calmo?'auto':'smooth'})}
   else if('fi'in d){filtro=d.fi;ate=0;$$('[data-fi]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.fi==filtro));galeria()}

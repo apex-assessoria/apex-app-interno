@@ -55,5 +55,21 @@ async function leitura(desde, ate, comparar) {
   const l = window.EXEMPLO_LEITURAS[desde + '|' + ate]; if (!l) return { versao: 1, desde, ate, alcance: null, prioridades: null, avisos: null, vereditos: null, saldo: null, instagram: null, detalhes: {} };
   return { versao: 1, desde, ate, ...l, alcance: { ...l.alcance, ...(!comparar && { anterior: null }) } };
 }
-return { painel, leitura };
+/* últimas atualizações: [dias atrás, hora, quem, tipo, título, campanha, conjunto ou anúncio, antes, depois, abre] */
+const ATU = [
+  [0, '10:12', 'Ana', 'verba', 'Aumentou a verba por dia', 'c2', null, 'R$ 35', 'R$ 40'],
+  [1, '16:40', 'Bruno', 'editou', 'Trocou o texto do anúncio', 'c1', 'Luz boa muda a mesa', null, null, { anuncio: 'a1' }],
+  [1, '09:05', 'Ana', 'pausou', 'Pausou 2 anúncios', 'c1'],
+  [3, '15:20', 'Bruno', 'publico', 'Ajustou a idade do público', 'c1', 'Semelhantes a clientes', '25 a 65 anos', '30 a 65 anos'],
+  [7, '14:30', 'Ana', 'ativou', 'Ligou de novo as 2 campanhas'],
+  [11, '11:18', 'Bruno', 'criou', 'Criou 3 anúncios', 'c2'],
+  [11, '10:02', 'Ana', 'verba', 'Aumentou a verba por dia', 'c1', null, 'R$ 50', 'R$ 60']];
+const atualizacoes = () => ({ versao: 1, lido_em: D.lido_em, desde: ymd(N - 31), itens: ATU.map(([d, h, quem, tipo, titulo, c, onde, antes, depois, abre]) => ({ em: ymd(N - 1 - d) + 'T' + h, origem: 'pessoa', quem, tipo, titulo, campanha: CAMP.find(z => z.id == c)?.nome ?? null, onde, antes, depois, abre: abre || (c && { campanha: c }) })) });
+const medicao = () => {
+  const s7 = D.diario.slice(N - 8, N - 1).reduce((t, z) => t + z.conversas, 0);
+  return { versao: 1, lido_em: D.lido_em, periodo: { desde: ymd(N - 8), ate: ymd(N - 2) },
+    atribuicao: { conjuntos: CAMP.flatMap(c => c.conjuntos.map(z => ({ campanha: c.id, campanha_nome: c.nome, nome: z.nome, janela: '7 dias após o clique' }))), resultados: [{ janela: '1 dia após o clique', conversas: s7 - 5 }, { janela: '7 dias após o clique', conversas: s7 }] },
+    origem: { resultado: 'As conversas são registradas pela própria Meta, quando a pessoa chama no WhatsApp pelo anúncio.', pixel: 'nao_tem', capi: 'nao_tem', textos: ['A conta não usa a API de Conversões, que serve para a empresa informar à Meta o que aconteceu depois da conversa.'], faltou: [] } };
+};
+return { painel, leitura, atualizacoes, medicao };
 })();

@@ -63,6 +63,8 @@ anúncio, verba ou campanha.
 | `GET /v1/painel?conta=ID` | Números por dia | ver abaixo |
 | `GET /v1/leitura?conta=ID&desde=AAAA-MM-DD&ate=AAAA-MM-DD` | Textos prontos do período | ver abaixo |
 | `GET /v1/video?conta=ID&anuncio=ID` | Endereço do vídeo, pedido no toque | `200 {"tipo","endereco","vence_em"}` |
+| `GET /v1/atualizacoes?conta=ID` | Quem mexeu na conta e o que mudou | ver abaixo |
+| `GET /v1/medicao?conta=ID` | Prazo e origem do resultado | ver abaixo |
 | `GET /v1/imagens/ID` | Foto de anúncio ou publicação | os bytes da imagem |
 
 ### Números: `GET /v1/painel`
@@ -148,6 +150,38 @@ Os links de imagem da Meta vencem. O servidor baixa cada foto, guarda uma cópia
 - `tipo` `video`: arquivo MP4 em HTTPS, com endereço temporário. A tela toca dentro do painel e pede outro, uma vez, se falhar.
 - `tipo` `previa`: página da Meta. A tela só oferece o link para abrir em outra aba.
 - Sem vídeo disponível, 404. A tela avisa que ele não está disponível agora.
+
+### Últimas atualizações: `GET /v1/atualizacoes`
+
+A tela pede uma vez, depois de abrir. Com erro, 404, lista vazia ou formato errado, o bloco não aparece e o resto não muda.
+
+```jsonc
+{ "versao": 1, "lido_em": "...", "desde": "2025-12-31",       // desde: primeiro dia que a leitura cobre
+  "itens": [ { "em": "2026-01-30T15:20", "origem": "pessoa|meta|integracao", "quem": "Ana",
+    "tipo": "verba|pausou|ativou|criou|editou|publico", "titulo": "Aumentou a verba por dia",
+    "campanha": "Pendentes para sala e mesa", "onde": null, "antes": "R$ 50", "depois": "R$ 60", "abre": { "campanha": "c1" } } ] }
+```
+
+- `em` no horário de São Paulo. Do mais novo ao mais antigo, até 100 itens.
+- `quem` é só o primeiro nome, ou `null`. Sem nome, a tela escreve "Meta", "Integração" ou "Equipe", conforme `origem`.
+- Nunca mandar e-mail, número de usuário nem valores de cobrança.
+- `campanha` é o nome da campanha. `onde` é o conjunto ou o anúncio, ou `null` se a mudança foi na própria campanha.
+- `titulo` já vem pronto e agrupado. `campanha`, `onde`, `antes`, `depois` e `abre` são opcionais.
+
+### Prazo e origem do resultado: `GET /v1/medicao`
+
+Pedida uma vez, depois de abrir. Aparece no fim de Campanhas. Com erro ou 404, o bloco não aparece.
+
+```jsonc
+{ "versao": 1, "lido_em": "...", "periodo": { "desde": "2026-01-23", "ate": "2026-01-29" },
+  "atribuicao": { "conjuntos": [ { "campanha": "c1", "campanha_nome": "...", "nome": "...", "janela": "7 dias após o clique" } ],
+                  "resultados": [ { "janela": "1 dia após o clique", "conversas": 70 } ] },
+  "origem": { "resultado": "...", "pixel": "tem|nao_tem|nao_lido", "capi": "tem|nao_tem|nao_lido", "textos": [ "..." ], "faltou": [ "..." ] } }
+```
+
+- `null` é o que não foi lido, e a tela esconde. `janela` `null` aparece como "não informado pela Meta".
+- As janelas se sobrepõem. A tela avisa que as linhas não se somam.
+- Pixel ou API de Conversões ligados na conta não provam a origem do resultado. A frase de `resultado` só afirma o que foi lido.
 
 ### Origens permitidas (CORS)
 
