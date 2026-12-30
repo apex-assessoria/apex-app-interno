@@ -80,12 +80,16 @@ divide, então os números mudam na hora quando o período muda.
     "id": "a1", "nome": "Luz boa muda a mesa", "nome_meta": "AD01", "formato": "Imagem",
     "imagem": "img_7f3a", "texto": "...", "titulo": "...", "previa": "https://...", "campanha": "c1", "conjunto": "s1",
     "diario": [ { "data": "2026-01-30", "gasto": 21, "impressoes": 1200, "cliques": 23, "conversas": 3 } ] } ],
-  "instagram": { "perfil": "@empresa", "publicacoes": [ {
+  "instagram": { "perfil": "@empresa", "seguidores": 4280,
+    "ultimos_28_dias": { "alcance": 18640, "visualizacoes": 41200, "contas_engajadas": 1385 },
+    "publicacoes": [ {
     "id": "p1", "data": "2026-01-25T18:30", "titulo": "...", "formato": "Reels", "curtidas": 412,
-    "comentarios": 57, "link": "https://www.instagram.com/p/...", "imagem": "img_91bc" } ] }
+    "comentarios": 57, "link": "https://www.instagram.com/p/...", "imagem": "img_91bc",
+    "alcance": 4100, "visualizacoes": 6300, "salvamentos": 45, "compartilhamentos": 29 } ] }
 }
 ```
 
+- No Instagram, seguidores, os 28 dias, alcance, visualizações, salvamentos e compartilhamentos são opcionais. Com `null`, a tela os esconde.
 - Dinheiro é número em reais, com ponto decimal. Dia sem entrega pode faltar em `diario`.
 - `genero` é `f`, `m` ou `u`. `formato` é `Imagem`, `Vídeo`, `Reels`, `Carrossel`, `Post` ou `Story`.
 - A tela recusa a resposta se faltar `versao`, `conta.nome`, `lido_em`, `periodo`, `diario`, `campanhas` ou `anuncios`.

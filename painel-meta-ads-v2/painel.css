@@ -232,3 +232,6 @@ dialog::backdrop{background:#000a}
 .app[hidden],.pe[hidden]{display:none!important}@media(min-width:901px){.so-cel{display:none}}.ses{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 10px}.ses button{font-size:14px;text-decoration:underline;min-height:32px;color:var(--cinza)}
 .jc .arte>img.foi{object-fit:contain;background:var(--fundo)}
 .sal .q{color:inherit}.lendo::after{content:'…'}.av:not([data-ad],[data-det],[data-ca],[data-ir]),.pri button:not([data-ad],[data-det],[data-ca],[data-ir]){cursor:default}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;margin-bottom:16px}.fx div{display:grid;gap:2px}.fx .n{font-size:30px;font-weight:900;line-height:1.1}
+.ig .mm{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px 12px}
+.fig img:not(.foi),.posts img:not(.foi){opacity:0}

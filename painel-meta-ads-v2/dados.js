@@ -43,7 +43,8 @@ function monta(d) {
   const [a, me, di] = d.lido_em.slice(0, 10).split('-'), hh = +d.lido_em.slice(11, 13);
   const B = { exemplo: !!d.exemplo, lido: d.lido_em, foto: `${di}/${me}/${a} às ${hh}h${d.lido_em.slice(14, 16)}`, horaFoto: d.lido_em.slice(0, 10) == d.periodo.ate ? hh || 1 : 24, inicio: d.periodo.desde, hoje: d.periodo.ate, n, nome: d.conta.nome, perfil: d.instagram?.perfil || '', faixas, lugares, conta: contaDia, idade, lug, hora, campanhas, anuncios,
     falta: [['horas', d.horas], ['idades', d.idades]].filter(z => !z[1]).map(z => z[0]),
-    ig: (d.instagram?.publicacoes || []).map(p => ({ id: String(p.id), data: String(p.data).replace('T', ' ').slice(0, 16), t: p.titulo || 'Publicação sem legenda', f: p.formato || 'Post', c: num(p.curtidas), m: num(p.comentarios), u: https(p.link), img: p.imagem || '', story: p.formato == 'Story' })).sort((x, y) => y.data.localeCompare(x.data)) };
+    igConta: { seguidores: d.instagram?.seguidores ?? null, ...['alcance', 'visualizacoes', 'contas_engajadas'].reduce((o, k) => ({ ...o, [k]: d.instagram?.ultimos_28_dias?.[k] ?? null }), {}) },
+    ig: (d.instagram?.publicacoes || []).map(p => ({ id: String(p.id), data: String(p.data).replace('T', ' ').slice(0, 16), t: p.titulo || 'Publicação sem legenda', f: p.formato || 'Post', c: num(p.curtidas), m: num(p.comentarios), x: { alcance: p.alcance ?? null, visualizacoes: p.visualizacoes ?? null, salvamentos: p.salvamentos ?? null, compartilhamentos: p.compartilhamentos ?? null }, u: https(p.link), img: p.imagem || '', story: p.formato == 'Story' })).sort((x, y) => y.data.localeCompare(x.data)) };
   return B;
 }
 /* leitura do período: prioridades, avisos, selos, saldo e alcance chegam prontos. A tela só mostra. */

@@ -47,7 +47,7 @@ function painel() {
   D = { versao: 2, exemplo: true, conta: { id: 'exemplo', nome: 'Casa Lume' }, lido_em: `${iso(agora)}T${p2(h)}:${p2(agora.getMinutes())}:00-03:00`, periodo: { desde: ymd(0), ate: ymd(N - 1) }, diario, horas, idades, posicionamentos,
     campanhas: CAMP.map((c, x) => ({ id: c.id, nome: c.nome, objetivo: c.objetivo, orcamento_dia: c.orcamento_dia, diario: somaD(ads.filter(z => z.x == x)), conjuntos: c.conjuntos.map(({ ads: _, ...s }) => s) })),
     anuncios: ads.map(({ c, s, a, diario }) => ({ id: a[0], nome: a[1], nome_meta: '', formato: a[2], imagem: a[3] && `fotos/${a[3]}.jpg`, texto: a[9], titulo: a[1], previa: null, campanha: c.id, conjunto: s.id, diario })),
-    instagram: { perfil: '@casalume.exemplo', publicacoes: P.map((p, i) => ({ id: 'p' + i, data: ymd(N - 1 - p[0]) + 'T18:30', titulo: p[1], formato: p[2], curtidas: p[3], comentarios: p[4], link: null, imagem: `fotos/${p[5]}.jpg` })) } };
+    instagram: { perfil: '@casalume.exemplo', seguidores: 4280, ultimos_28_dias: { alcance: 18640, visualizacoes: 41200, contas_engajadas: 1385 }, publicacoes: P.map((p, i) => ({ id: 'p' + i, data: ymd(N - 1 - p[0]) + 'T18:30', titulo: p[1], formato: p[2], curtidas: p[3], comentarios: p[4], alcance: Math.round((p[3] + p[4]) * (9 + i % 4)), visualizacoes: Math.round((p[3] + p[4]) * (13 + i % 5)), salvamentos: Math.round(p[3] * .11), compartilhamentos: Math.round(p[3] * .07), link: null, imagem: `fotos/${p[5]}.jpg` })) } };
   return D;
 }
 /* textos prontos, como a API envia; períodos livres não têm texto no exemplo */
