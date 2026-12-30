@@ -5,7 +5,7 @@ const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const IC={insta:'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 7h.01',casa:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',hoje:'M13 3L5 14h6l-1 7 8-11h-6z',camp:'M4 10v4h3l8 5V5L7 10zM18.5 9a4 4 0 0 1 0 6',cria:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.5 9h.01',pub:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.500 2.800 3.500 5.500',hora:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',lupa:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500',copia:'M9 9h11v11H9zM5 15H4V4h11v1',olho:'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',atual:'M20 11a8 8 0 1 0-1 5M20 5v6h-6',tema:'M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z',mais:'M5 7h14M5 12h14M5 17h14',x:'M6 6l12 12M18 6L6 18',ok:'M5 13l4 4L19 7',baixo:'M6 9l6 6 6-6',dir:'M9 6l6 6-6 6',esq:'M15 6l-6 6 6 6',info:'M12 11v6M12 7.500h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',cart:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 13.500h.01',cmp:'M4 5h6v14H4zM14 5h6v14h-6z'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let D,dias=14,met='conversas',filtro='',ordem='conversas',oculto=false,recarga=0,LT=null,LE='',diaSel=-1,pedido=0,rota='',comp=null,mHoje='cliques',mPub='conversas',mHora='conversas',G=null,ultimo=null;
+let D,dias=14,met='conversas',filtro='',ordem='gasto',ate=0,LG=[],oculto=false,recarga=0,LT=null,LE='',diaSel=-1,pedido=0,rota='',comp=null,mHoje='cliques',mPub='conversas',mHora='conversas',G=null,ultimo=null;
 const nf=(v,d=0)=>isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'0';
 const rs=v=>oculto?'R$\u00a0••••':isFinite(v)?'R$\u00a0'+nf(v,2):'sem dados';
 const pl=(n,a,b)=>nf(n)+' '+(Math.round(n)==1?a:b),q=(a,b)=>b?a/b:NaN;
@@ -36,7 +36,7 @@ const IA={saldo:'cart',hora:'hora',hoje:'hoje',criativo:'cria',instagram:'insta'
 const espera=()=>LE=='lendo'?'<p class="p q lendo">Lendo este período</p>':LE=='erro'?'<p class="p q">Não deu para ler esta parte agora.</p><p><button class="bt" data-reler>Tentar de novo</button></p>':`<p class="p q">${BASE.exemplo?'No exemplo, esta parte só aparece nos períodos prontos do menu.':'Indisponível neste período.'}</p>`;
 const av=a=>`<button class="av ${/^(agir|saber|bom)$/.test(a.tipo)?a.tipo:'saber'}" ${ab(a.abre)}><span>${ic(IA[a.icone]||'info')}</span><b>${TX(a.titulo)}</b><p>${TX(a.texto)}</p></button>`;
 const cartao=(a,top,rot)=>{const c=ehConv(a),l=[...(c?[['Conversas',nf(a.m.conversas)],['Por conversa',val('cpr',a.m)]]:[['Alcance',nf(a.m.alcance)],['CPM',val('cpm',a.m)]]),['CTR',val('ctr',a.m)],['Gasto',rs(a.m.gasto)]];
-  return`<button class="ad${top?' top':''}" data-ad="${E(a.id)}" ${comp?`aria-pressed="${comp.includes(a.id)}"`:''}><span class="et${top?' o':''}">${rot||E(a.formato)}</span><span class="ck">${ic('ok')}</span>${arte(a)}<h3>${E(a.nome)}</h3>${vd(a)}${top?mm(l):`<span>${l.map(z=>`<span class="r">${z[0]} <b>${z[1]}</b></span>`).join('')}</span>`}</button>`};
+  return`<button class="ad${top?' top':''}" data-ad="${E(a.id)}" ${comp?`aria-pressed="${comp.includes(a.id)}"`:''}><span class="et${top?' o':''}">${rot||E(a.formato)}</span><span class="ck">${ic('ok')}</span>${arte(a)}<h3>${E(a.nome)}</h3>${D.anuncios.some(z=>z.id!=a.id&&z.nome==a.nome&&z.m.impressoes>0)?`<small class="q">${E(camp(a).conjuntos.find(z=>z.id==a.conjunto)?.nome||camp(a).nome)}</small>`:''}${vd(a)}${top?mm(l):`<span>${l.map(z=>`<span class="r">${z[0]} <b>${z[1]}</b></span>`).join('')}</span>`}</button>`};
 
 /* gráfico de linha */
 function grafico(anima){
@@ -101,11 +101,11 @@ campanhas(){
   return`<div class="cabe"><div><h1 tabindex="-1">${pl(D.campanhas.length,'campanha ativa','campanhas ativas')}</h1><p>${pl(nc,'conjunto de público','conjuntos de público')} e ${pl(D.anuncios.length,'criativo','criativos')} no ar. Para onde foi cada real ${noP()}:</p></div></div>
   <div class="fatia">${D.campanhas.map(c=>`<button style="--f:${q(c.m.gasto,t)}" data-ca="${E(c.id)}"><b class="n">${nf(q(c.m.gasto,t)*100)}%</b><small>${E(c.nome)}</small></button>`).join('')}</div>
   <div>${D.campanhas.map((c,i)=>{const cv=c.tipo=='conversas';return`<details class="camp" id="k-${E(c.id)}" ${i?'':'open'}><summary><div><span class="st">Ativa</span><h2>${E(c.nome)}</h2><small class="q">${E(c.objetivo)}</small></div><dl>${[['Gasto',rs(c.m.gasto)],cv?['Conversas',nf(c.m.conversas)]:['Alcance',nf(c.m.alcance)],cv?['Por conversa',val('cpr',c.m)]:['CPM',val('cpm',c.m)],['Por dia',rs(c.orcamento)]].map(z=>`<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join('')}</dl>${ic('baixo')}</summary>
-  <div class="dentro">${c.conjuntos.map(s=>`<section class="conj"><span class="st${s.aprendizado?' ap':''}">${s.aprendizado?'Em aprendizado':'Ativo'}</span><h3>${E(s.nome)}</h3><small class="q">${E(s.publico)}</small>${mm([['Gasto',rs(s.m.gasto)],cv?['Por conversa',val('cpr',s.m)]:['Frequência',val('freq',s.m)],['CTR',val('ctr',s.m)],['CPM',val('cpm',s.m)]])}${D.anuncios.filter(a=>a.conjunto==s.id).map(a=>`<button class="lin" data-ad="${E(a.id)}">${arte(a)}<span><b>${E(a.nome)}</b><small class="q">${E(a.formato)}</small></span><span><b>${cv?nf(a.m.conversas):nf(a.m.alcance)}</b><small class="q">${cv?'conversas':'pessoas'}</small></span>${ic('dir')}</button>`).join('')}</section>`).join('')}</div></details>`}).join('')}</div>`},
+  <div class="dentro">${c.conjuntos.map(s=>`<section class="conj"><span class="st${s.aprendizado?' ap':''}">${s.aprendizado?'Em aprendizado':'Ativo'}</span><h3>${E(s.nome)}</h3><small class="q">${E(s.publico)}</small>${mm([['Gasto',rs(s.m.gasto)],cv?['Por conversa',val('cpr',s.m)]:['Frequência',val('freq',s.m)],['CTR',val('ctr',s.m)],['CPM',val('cpm',s.m)]])}${D.anuncios.filter(a=>a.conjunto==s.id).map((a,k,l)=>`<button class="lin" ${k>=PAR&&l.length>PAR+1?'hidden':''} data-ad="${E(a.id)}">${arte(a)}<span><b>${E(a.nome)}</b><small class="q">${E(a.formato)}</small></span><span><b>${cv?nf(a.m.conversas):nf(a.m.alcance)}</b><small class="q">${cv?'conversas':'pessoas'}</small></span>${ic('dir')}</button>${k==l.length-1&&l.length>PAR+1?`<button class="bt" data-lm>Ver mais ${l.length-PAR}</button>`:''}`).join('')}</section>`).join('')}</div></details>`}).join('')}</div>`},
 criativos(){
   return`<div class="cabe"><div><h1 tabindex="-1">${pl(D.anuncios.filter(a=>a.m.impressoes>0).length,'criativo ativo apareceu','criativos ativos apareceram')} ${noP()}</h1><p id="cDica"></p></div></div>
   <div class="ctl"><div class="chips" id="chips" role="group" aria-label="Filtrar por campanha">${[{id:'',nome:'Todos'},...D.campanhas].map(c=>`<button class="bt" data-fi="${E(c.id)}" aria-pressed="${c.id==filtro}">${E(c.nome)}</button>`).join('')}</div>
-  <button class="bt" id="bComp" aria-pressed="${!!comp}">${ic('cmp')}Comparar dois</button><select id="ordem" aria-label="Ordenar criativos">${[['conversas','Mais conversas'],['cpr','Conversa mais barata'],['ctr','Maior CTR'],['gasto','Maior gasto']].map(o=>`<option value="${o[0]}"${o[0]==ordem?' selected':''}>${o[1]}</option>`).join('')}</select></div><div class="gal" id="gal"></div>`},
+  <button class="bt" id="bComp" aria-pressed="${!!comp}">${ic('cmp')}Comparar dois</button><select id="ordem" aria-label="Ordenar criativos">${[['gasto','Maior gasto'],['conversas','Mais conversas'],['cpr','Conversa mais barata'],['ctr','Maior CTR']].map(o=>`<option value="${o[0]}"${o[0]==ordem?' selected':''}>${o[1]}</option>`).join('')}</select></div><div class="gal" id="gal"></div><div class="vmais" id="gMais"></div>`},
 publico(){
   const I=D.publico.idades;let b=null;I.forEach(z=>['f','m'].forEach(s=>{if(!b||z[s].conversas>b.v)b={v:z[s].conversas,t:(s=='f'?'Mulheres':'Homens')+' de '+z.faixa.replace('-',' a ').replace(/^65\+/,'65 ou mais')+' anos'}}));
   return`<div class="cabe"><div><h1 tabindex="-1">${b.v?b.t+' são quem mais chama':'Sem conversas neste período'}</h1><p>Quem está respondendo aos anúncios e em que lugar do Instagram e do Facebook isso acontece.</p></div>${seg('sPub',mPub,[['conversas','Conversas'],['gasto','Investido']],'Métrica')}</div><div class="g p1" id="pub"></div>`},
@@ -115,10 +115,15 @@ avisos(){
   const L=avisos(),g=[['agir','Pede atenção'],['saber','Bom saber'],['bom','Indo bem']];
   return`<div class="cabe"><div><h1 tabindex="-1">${!LT?.avisos?'Avisos':L.some(a=>a.tipo=='agir')?pl(L.filter(a=>a.tipo=='agir').length,'ponto pede atenção','pontos pedem atenção'):'Nada pedindo atenção agora'}</h1><p>Avisos sobre o período escolhido. Toque para abrir o que cada um cita.</p></div></div>${LT?.avisos?'':`<section class="placa">${espera()}</section>`}<div class="g" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">${g.map(z=>{const l=L.filter(a=>a.tipo==z[0]);return l.length?`<section class="placa"><div class="tit"><h2>${z[1]}</h2></div><div class="avs">${l.map(av).join('')}</div></section>`:''}).join('')}</div>`}
 };
+/* muitos criativos: mostra os primeiros e abre o resto aos poucos. Quem a API marca com poucos dados vai para o fim das ordens de custo e CTR */
+const LOTE=()=>innerWidth>1180?[12,15]:[13,12],PAR=5;
 function galeria(){
-  const x=kp(ordem),L=D.anuncios.filter(a=>a.m.impressoes>0&&(!filtro||a.campanha==filtro)),nota=a=>{const v=x.v(a.m);return ordem=='cpr'?(a.m.conversas?v:1e9):-(isFinite(v)?v:0)};L.sort((a,b)=>nota(a)-nota(b));
+  const x=kp(ordem),pouco=a=>/cpr|ctr/.test(ordem)&&LT?.vereditos?.[a.id]?.tom=='pouco'?1:0,nota=a=>{const v=x.v(a.m);return ordem=='cpr'?(a.m.conversas?v:1e9):-(isFinite(v)?v:0)};
+  LG=D.anuncios.filter(a=>a.m.impressoes>0&&(!filtro||a.campanha==filtro)).sort((a,b)=>pouco(a)-pouco(b)||nota(a)-nota(b));
+  const [um,mais]=LOTE();ate=Math.max(ate,um);const L=LG.slice(0,ate),falta=LG.length-L.length;
   $('gal').className='gal'+(comp?' cmp':'');$('cDica').textContent=comp?`Escolha dois criativos para colocar lado a lado (${comp.length} de 2).`:`Toque para ver o anúncio completo. ${LT?.legenda_vereditos||''}`;
   $('gal').innerHTML=L.map((a,i)=>cartao(a,!i&&L.length>1,!i&&L.length>1?$('ordem').selectedOptions[0].text:'')).join('');
+  $('gMais').innerHTML=LG.length>um?`<p class="p q">Mostrando ${nf(L.length)} de ${nf(LG.length)} criativos</p>${falta?`<button class="bt" data-gm="${mais}">Ver mais ${nf(Math.min(mais,falta))}</button>`:''}`:'';
 }
 function horas(){
   const h=D.hoje,f=mHoje=='gasto'?rs:v=>nf(v,v%1?1:0),mx=Math.max(...h.horas.map(z=>z[mHoje]),...h.media.map(z=>z[mHoje]),.01);
@@ -148,7 +153,7 @@ const pos={visao(a){if($('tanque')){tanque();$('recarga').oninput=e=>{recarga=+e
    const s=$('svg'),ix=e=>Math.round((e.clientX-s.getBoundingClientRect().left-G.X(0))/((G.X(G.n-1)-G.X(0))||1)*(G.n-1)),abreDia=()=>{diaSel=diaSel==G.i?-1:G.i;dia();if(diaSel<0)pousa()};
    s.onpointermove=e=>mira(ix(e));s.onpointerleave=pousa;s.onblur=pousa;s.onclick=e=>{mira(ix(e));abreDia()};s.onkeydown=e=>{const p={ArrowLeft:-1,ArrowRight:1}[e.key];if(p){e.preventDefault();mira(G.i+($('dica').hidden?0:p))}else if(e.key=='Enter')abreDia()};
    obs.disconnect();obs.observe($('graf'));obs.observe($('pontos'));$$('#etapas button').forEach(b=>{b.onmouseenter=b.onfocus=()=>$('pontos').setAttribute('class','f'+b.dataset.et);b.onmouseleave=b.onblur=()=>$('pontos').removeAttribute('class')})},
-  hoje:horas,publico,horarios:calor,instagram:insta,criativos(){galeria();$('ordem').onchange=e=>{ordem=e.target.value;galeria()}}};
+  hoje:horas,publico,horarios:calor,instagram:insta,criativos(){galeria();$('ordem').onchange=e=>{ordem=e.target.value;ate=0;galeria()}}};
 let larg='';const obs=new ResizeObserver(()=>{if(!$('graf')||!$('pontos'))return;const w=$('graf').clientWidth+'x'+$('graf').clientHeight+'x'+$('pontos').clientWidth;if(w!=larg){larg=w;grafico();pontos()}});
 
 const TELAS=[['visao','Visão geral','casa'],['hoje','Hoje','hoje'],['campanhas','Campanhas','camp'],['criativos','Criativos','cria'],0,['instagram','Seu Instagram','insta'],['publico','Público','pub'],['horarios','Horários','hora'],0,['avisos','Avisos','sino']];
@@ -170,7 +175,7 @@ function tela(anima=true){
 const topo=(t,x='')=>`<div class="jt"><b>${t}</b>${x}<button class="ic" data-fecha aria-label="Fechar">${ic('x')}</button></div>`;
 function gaveta(h,larga){const g=$('gav');g.className=larga?'larga':'';g.innerHTML=h;if(!g.open){ultimo=document.activeElement;g.showModal()}g.scrollTop=0}
 function abreAd(id){
-  const L=D.anuncios.filter(z=>z.m.impressoes>0||z.id==id),i=L.findIndex(z=>z.id==id),a=L[i],c=camp(a),s=c.conjuntos.find(z=>z.id==a.conjunto),cv=ehConv(a),m=D.resumo.atual,ser=(a.diario||[]).map(d=>cv?d.conversas:d.cliques),mx=Math.max(...ser,1);
+  const L=rota=='criativos'&&LG.some(z=>z.id==id)?LG:D.anuncios.filter(z=>z.m.impressoes>0||z.id==id),i=L.findIndex(z=>z.id==id),a=L[i],c=camp(a),s=c.conjuntos.find(z=>z.id==a.conjunto),cv=ehConv(a),m=D.resumo.atual,ser=(a.diario||[]).map(d=>cv?d.conversas:d.cliques),mx=Math.max(...ser,1);
   const nx=k=>E(L[(i+k+L.length)%L.length].id);
   gaveta(topo(`${i+1} de ${L.length}`,`<button class="ic" data-ad="${nx(-1)}" id="aAnt" aria-label="Criativo anterior">${ic('esq')}</button><button class="ic" data-ad="${nx(1)}" id="aPro" aria-label="Próximo criativo">${ic('dir')}</button>`)+`<div class="jc">${arte(a,`<span class="et">${E(a.formato)}</span>`)}<div><h2 style="font-size:27px">${E(a.nome)}</h2><small class="q">${E(c.nome)}, conjunto ${E(s.nome)}</small><br>${a.nome_meta&&a.nome_meta!=a.nome?`<small class="q">Nome na Meta: ${E(a.nome_meta)}</small>`:''}</div>${vd(a)}${linkPv(a)}<blockquote>${E(a.texto)}</blockquote>
   ${ser.length?`<div><small class="q">${cv?'Conversas':'Cliques'} por dia, ${faixaP(PER.a,PER.b)}</small><div class="mini" role="img" aria-label="${ser.join(', ')}">${ser.map(v=>`<i style="--h:${v/mx*100}%"></i>`).join('')}</div></div>`:''}
@@ -229,7 +234,9 @@ document.addEventListener('click',e=>{
   else if(d.ca)abreCamp(d.ca);
   else if(d.ir){if(rota==d.ir)scrollTo({top:0,behavior:calmo?'auto':'smooth'});else location.hash=d.ir}
   else if(d.met){met=d.met;$$('[data-met]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.met==met));grafico(1);if($('graf').getBoundingClientRect().top<60)$('graf').scrollIntoView({block:'center',behavior:calmo?'auto':'smooth'})}
-  else if('fi'in d){filtro=d.fi;$$('[data-fi]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.fi==filtro));galeria()}
+  else if('fi'in d){filtro=d.fi;ate=0;$$('[data-fi]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.fi==filtro));galeria()}
+  else if(d.gm){const n=ate;ate+=+d.gm;galeria();$$('#gal .ad')[n]?.focus({preventScroll:true})}
+  else if('lm'in d){const L=$$('.lin[hidden]',b.parentNode);L.forEach(z=>z.hidden=false);b.hidden=true;L[0]?.focus({preventScroll:true})}
   else if(b.id=='bComp'){comp=comp?null:[];b.setAttribute('aria-pressed',!!comp);galeria()}
   else if(b.id=='fDia'){diaSel=-1;dia();pousa()}
   else if(b.id=='bMais')gaveta(topo('Mais')+`<div class="mais">${TELAS.slice(5).filter(Boolean).map(t=>`<a href="#${t[0]}" data-m>${ic(t[2])}${t[1]}</a>`).join('')}<button data-m id="mCopia">${ic('copia')}Copiar resumo</button><button data-m id="mTema">${ic('tema')}Trocar tema</button></div>`);

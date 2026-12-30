@@ -81,7 +81,7 @@ function leitura(desde, ate, comparar, atalho) {
 /* fotos: a API exige a sessão, então a imagem é baixada com ela e vira um endereço local */
 const fotos = new Map();
 window.PAINEL = {
-  foto: id => { if (!API) return Promise.resolve(id); if (!fotos.has(id)) fotos.set(id, pede('/v1/imagens/' + encodeURIComponent(id), { cru: true }).then(b => { if (!/^image\/(jpeg|png|webp|gif)$/.test(b.type)) throw 0; return URL.createObjectURL(b) })); return fotos.get(id) },
+  foto: id => { if (!API) return Promise.resolve(id); if (!fotos.has(id)) fotos.set(id, pede('/v1/imagens/' + encodeURIComponent(id), { cru: true }).then(b => { if (!/^image\/(jpeg|png|webp|gif)$/.test(b.type)) throw 0; return URL.createObjectURL(b) }).catch(e => { fotos.delete(id); throw e })); return fotos.get(id) },
   leitura,
   sair: async () => { try { await pede('/v1/sair', { corpo: {} }) } catch { } esquece(); location.reload() },
   trocar: () => { conta = null; guarda.por('conta'); location.reload() },

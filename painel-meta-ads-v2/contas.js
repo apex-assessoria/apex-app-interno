@@ -11,7 +11,7 @@ function calc(){
   const{a,b}=PER,n=b-a+1,ok=COMP&&a-n>=0,M=v=>({gasto:v[0],gasto_conv:v[0],impressoes:v[1],cliques:v[2],conversas:v[3],alcance:v[4]??NaN});
   const S=(f,x,y)=>{const t=[0,0,0,0];for(let i=x;i<=y;i++){const v=f(i)||Z4;for(let j=0;j<4;j++)t[j]+=v[j]}t[0]=Math.round(t[0]*100)/100;return t};
   const alc=(x,y)=>x==y?BASE.conta[x][4]:NaN,um=f=>S(f,a,b),seq=(x,y)=>Array.from({length:y-x+1},(_,i)=>x+i);
-  const anuncios=BASE.anuncios.map(z=>({...z,m:M(um(i=>z.dias[i])),diario:seq(a,b).map(i=>{const v=z.dias[i]||Z4;return{cliques:v[2],conversas:v[3]}})}));
+  const anuncios=BASE.anuncios.map(z=>({...z,m:M(um(i=>z.dias[i])),diario:seq(a,b).map(i=>{const v=z.dias[i]||Z4;return{cliques:v[2],conversas:v[3]}})})).sort((p,q)=>q.m.gasto-p.m.gasto);
   const campanhas=BASE.campanhas.map(c=>({...c,tipo:'conversas',m:M(um(i=>c.dias[i])),conjuntos:c.conjuntos.map(s=>{const L=BASE.anuncios.filter(z=>z.conjunto==s.id);return{...s,m:M(um(i=>L.reduce((t,z)=>{const v=z.dias[i];return v?t.map((q,j)=>q+v[j]):t},Z4)))}})}));
   const at=M([...S(i=>BASE.conta[i],a,b),alc(a,b)]),an=ok?M([...S(i=>BASE.conta[i],a-n,a-1),alc(a-n,a-1)]):M([NaN,NaN,NaN,NaN,NaN]);
   const gr={conversas:[...Array(7)].map(()=>Array(12).fill(0)),cliques:[...Array(7)].map(()=>Array(12).fill(0))},idd=BASE.faixas.map(f=>({faixa:f,f:{conversas:0,gasto:0},m:{conversas:0,gasto:0}})),fora={conversas:0,gasto:0},lug=BASE.lugares.map(nome=>({nome,conversas:0,gasto:0}));
