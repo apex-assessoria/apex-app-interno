@@ -23,7 +23,7 @@ async function pede(rota, { corpo, cru } = {}) {
 /* contrato -> tabelas por dia que contas.js usa */
 function monta(d) {
   const erra = c => { throw new Falha(200, 'fora_do_contrato', c) }, L = (v, c) => Array.isArray(v) ? v : erra(c);
-  if (d?.versao !== 1) erra('versao');
+  if (d?.versao !== 2) erra('versao');
   if (!d.conta?.nome) erra('conta.nome');
   const re = /^\d{4}-\d\d-\d\d$/; if (!re.test(d.periodo?.desde) || !re.test(d.periodo?.ate)) erra('periodo');
   if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(d.lido_em)) erra('lido_em');
@@ -38,28 +38,31 @@ function monta(d) {
   (d.posicionamentos || []).forEach(l => { const i = dentro(l); if (i < 0) return; const z = lug[i][lugares.indexOf(l.nome)]; z[0] += num(l.conversas); z[1] += num(l.gasto) });
   const hora = vazio(() => Array.from({ length: 24 }, () => [0, 0, 0]));
   (d.horas || []).forEach(l => { const i = dentro(l); if (i >= 0 && l.hora >= 0 && l.hora < 24) hora[i][l.hora] = [num(l.gasto), num(l.cliques), num(l.conversas)] });
-  const campanhas = L(d.campanhas, 'campanhas').map(c => { const dias = vazio(() => [0, 0, 0, 0]); L(c.diario, 'campanhas.diario').forEach(l => { const i = dentro(l); if (i >= 0) dias[i] = m4(l) }); return { id: String(c.id), nome: c.nome, objetivo: c.objetivo || '', orcamento: num(c.orcamento_dia), dias, alc: {}, conjuntos: L(c.conjuntos, 'campanhas.conjuntos').map(s => ({ id: String(s.id), nome: s.nome, publico: s.publico || '', aprendizado: !!s.aprendizado, alc: {} })) } });
-  const anuncios = L(d.anuncios, 'anuncios').map(a => { const dias = {}; L(a.diario, 'anuncios.diario').forEach(l => { const i = dentro(l); if (i >= 0) dias[i] = m4(l) }); return { id: String(a.id), nome: a.nome, nome_meta: a.nome_meta || '', formato: a.formato || 'Anúncio', imagem: a.imagem || '', texto: a.texto || '', titulo: a.titulo || '', previa: https(a.previa), campanha: String(a.campanha), conjunto: String(a.conjunto), dias, alc: {} } }).filter(a => campanhas.some(c => c.id == a.campanha));
+  const campanhas = L(d.campanhas, 'campanhas').map(c => { const dias = vazio(() => [0, 0, 0, 0]); L(c.diario, 'campanhas.diario').forEach(l => { const i = dentro(l); if (i >= 0) dias[i] = m4(l) }); return { id: String(c.id), nome: c.nome, objetivo: c.objetivo || '', orcamento: num(c.orcamento_dia), dias, conjuntos: L(c.conjuntos, 'campanhas.conjuntos').map(s => ({ id: String(s.id), nome: s.nome, publico: s.publico || '', aprendizado: !!s.aprendizado })) } });
+  const anuncios = L(d.anuncios, 'anuncios').map(a => { const dias = {}; L(a.diario, 'anuncios.diario').forEach(l => { const i = dentro(l); if (i >= 0) dias[i] = m4(l) }); return { id: String(a.id), nome: a.nome, nome_meta: a.nome_meta || '', formato: a.formato || 'Anúncio', imagem: a.imagem || '', texto: a.texto || '', titulo: a.titulo || '', previa: https(a.previa), campanha: String(a.campanha), conjunto: String(a.conjunto), dias } }).filter(a => campanhas.some(c => c.id == a.campanha));
   const [a, me, di] = d.lido_em.slice(0, 10).split('-'), hh = +d.lido_em.slice(11, 13);
-  const B = { exemplo: !!d.exemplo, foto: `${di}/${me}/${a} às ${hh}h${d.lido_em.slice(14, 16)}`, horaFoto: d.lido_em.slice(0, 10) == d.periodo.ate ? hh || 1 : 24, inicio: d.periodo.desde, hoje: d.periodo.ate, n, nome: d.conta.nome, perfil: d.instagram?.perfil || '', faixas, lugares, conta: contaDia, idade, lug, hora, campanhas, anuncios, alc: {},
+  const B = { exemplo: !!d.exemplo, lido: d.lido_em, foto: `${di}/${me}/${a} às ${hh}h${d.lido_em.slice(14, 16)}`, horaFoto: d.lido_em.slice(0, 10) == d.periodo.ate ? hh || 1 : 24, inicio: d.periodo.desde, hoje: d.periodo.ate, n, nome: d.conta.nome, perfil: d.instagram?.perfil || '', faixas, lugares, conta: contaDia, idade, lug, hora, campanhas, anuncios,
     falta: [['horas', d.horas], ['idades', d.idades]].filter(z => !z[1]).map(z => z[0]),
-    saldo: d.saldo?.valor ?? NaN, depositos: d.saldo?.depositos || [], imposto: num(d.saldo?.imposto),
-    ig: (d.instagram?.publicacoes || []).map(p => ({ data: String(p.data).replace('T', ' ').slice(0, 16), t: p.titulo || 'Publicação sem legenda', f: p.formato || 'Post', c: num(p.curtidas), m: num(p.comentarios), u: https(p.link), img: p.imagem || '', k: p.formato == 'Story' ? 'story' : p.tema == 'oferta' ? 'oferta' : p.tema == 'pessoas' ? 'gente' : 'outros' })).sort((x, y) => y.data.localeCompare(x.data)) };
-  (d.alcances || []).forEach(z => juntaAlc(B, z)); return B;
+    ig: (d.instagram?.publicacoes || []).map(p => ({ id: String(p.id), data: String(p.data).replace('T', ' ').slice(0, 16), t: p.titulo || 'Publicação sem legenda', f: p.formato || 'Post', c: num(p.curtidas), m: num(p.comentarios), u: https(p.link), img: p.imagem || '', story: p.formato == 'Story' })).sort((x, y) => y.data.localeCompare(x.data)) };
+  return B;
 }
-/* alcance vem pronto por período, em cada nível: nunca se soma */
-function juntaAlc(B, z) {
-  const k = z.desde + '|' + z.ate; if (z.conta != null) B.alc[k] = z.conta;
-  const por = (l, o) => l.forEach(x => { if (o?.[x.id] != null) x.alc[k] = o[x.id] });
-  por(B.campanhas, z.campanhas); por(B.campanhas.flatMap(c => c.conjuntos), z.conjuntos); por(B.anuncios, z.anuncios);
+/* leitura do período: prioridades, avisos, selos, saldo e alcance chegam prontos. A tela só mostra. */
+const leituras = new Map();
+function leitura(desde, ate, comparar, atalho) {
+  const k = [desde, ate, comparar, atalho].join(); if (leituras.has(k)) return leituras.get(k);
+  const p = (API ? pede(`/v1/leitura?conta=${encodeURIComponent(conta)}&desde=${desde}&ate=${ate}&comparar=${comparar ? 1 : 0}${atalho ? '&atalho=' + atalho : ''}`) : window.EXEMPLO.leitura(desde, ate, comparar)).then(l => {
+    if (l?.versao !== 1 || l.desde != desde || l.ate != ate) throw new Falha(200, 'fora_do_contrato', 'leitura');
+    if (API && l.lido_em > BASE.lido && guarda.ler('relido') != l.lido_em) { guarda.por('relido', l.lido_em); location.reload() } // a API releu a Meta: busca os números de novo, uma vez
+    return l;
+  }).catch(e => { leituras.delete(k); if (e.status == 401) { esquece(); location.reload() } console.error('Leitura:', e.message); throw e });
+  leituras.set(k, p); return p;
 }
-window.juntaAlc = juntaAlc;
 
 /* fotos: a API exige a sessão, então a imagem é baixada com ela e vira um endereço local */
 const fotos = new Map();
 window.PAINEL = {
   foto: id => { if (!API) return Promise.resolve(id); if (!fotos.has(id)) fotos.set(id, pede('/v1/imagens/' + encodeURIComponent(id), { cru: true }).then(b => { if (!/^image\/(jpeg|png|webp|gif)$/.test(b.type)) throw 0; return URL.createObjectURL(b) })); return fotos.get(id) },
-  alcance: (desde, ate) => API ? pede(`/v1/alcance?conta=${encodeURIComponent(conta)}&desde=${desde}&ate=${ate}`) : window.EXEMPLO.alcance(desde, ate),
+  leitura,
   sair: async () => { try { await pede('/v1/sair', { corpo: {} }) } catch { } esquece(); location.reload() },
   trocar: () => { conta = null; guarda.por('conta'); location.reload() },
 };
@@ -88,7 +91,7 @@ async function mostra(d, varias) {
   if (API) { const s = document.createElement('div'); s.className = 'ses'; s.innerHTML = (varias ? '<button data-ses="trocar">Trocar de conta</button>' : '') + '<button data-ses="sair">Sair</button>'; document.querySelector('.lado footer').before(s); const m = s.cloneNode(true); m.className = 'ses so-cel'; $('nota').after(m) }
 }
 async function inicia() {
-  if (!API) { await script('exemplo.js'); return mostra(window.EXEMPLO.painel()) }
+  if (!API) { await script('exemplo-leituras.js'); await script('exemplo.js'); return mostra(window.EXEMPLO.painel()) }
   if (!token) return entrada();
   porta('<div><h1>Buscando suas campanhas</h1><p>Leva alguns segundos.</p></div>');
   try {

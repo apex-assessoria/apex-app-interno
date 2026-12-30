@@ -117,7 +117,8 @@ antes do merge, porque o merge publica.** Mesmas regras da página de cliente: `
 index.html          a estrutura e o endereço da API (vazio = empresa fictícia)
 dados.js            entrada da cliente, leitura da API, conferência do formato e erros
 exemplo.js          empresa fictícia, no mesmo formato da API
-contas.js           soma os números por período; alcance nunca é somado
+exemplo-leituras.js textos fictícios já prontos, um por período do menu
+contas.js           soma os números por período; alcance chega pronto
 painel.js           as telas
 fotos/              fotos fictícias, no lugar das que a API entrega
 CONTRATO-API.md     o que a API precisa cumprir; não é publicado
@@ -126,6 +127,9 @@ CONTRATO-API.md     o que a API precisa cumprir; não é publicado
 **Decisão de 29/12/2026: o token e a leitura da Meta ficam em servidor próprio, fora da Vercel.** Aqui e na
 Vercel não entra token, segredo nem número de conta. A tela só chama a API e mostra o resultado.
 Como a página é pública, a API exige a sessão de cada pessoa e confere quais contas ela pode ver.
+
+**A tela só mostra.** Prioridades, avisos, selos dos anúncios, saldo e destaques do Instagram chegam
+escritos pela API. Regra que decide o que dizer ao cliente não entra neste repositório, que é público.
 
 O navegador guarda o tema e, com a API ligada, a sessão, que some ao fechar a aba.
 

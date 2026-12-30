@@ -1,16 +1,16 @@
-/* TELAS: desenha o painel a partir de calc() (contas.js). Não sabe de onde os dados vêm. */
+/* TELAS: desenha o painel a partir de calc() (contas.js) e da leitura pronta do período (LT). Não sabe de onde os dados vêm. */
 (()=>{
 const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const IC={insta:'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 7h.01',casa:'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',hoje:'M13 3L5 14h6l-1 7 8-11h-6z',camp:'M4 10v4h3l8 5V5L7 10zM18.5 9a4 4 0 0 1 0 6',cria:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15.5 9h.01',pub:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.500 2.800 3.500 5.500',hora:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',sino:'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',lupa:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500',copia:'M9 9h11v11H9zM5 15H4V4h11v1',olho:'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',atual:'M20 11a8 8 0 1 0-1 5M20 5v6h-6',tema:'M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z',mais:'M5 7h14M5 12h14M5 17h14',x:'M6 6l12 12M18 6L6 18',ok:'M5 13l4 4L19 7',baixo:'M6 9l6 6 6-6',dir:'M9 6l6 6-6 6',esq:'M15 6l-6 6 6 6',info:'M12 11v6M12 7.500h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',cart:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 13.500h.01',cmp:'M4 5h6v14H4zM14 5h6v14h-6z'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let D,dias=14,met='conversas',filtro='',ordem='conversas',oculto=false,recarga=0,diaSel=-1,pedido=0,rota='',comp=null,mHoje='cliques',mPub='conversas',mHora='conversas',G=null,ultimo=null;
+let D,dias=14,met='conversas',filtro='',ordem='conversas',oculto=false,recarga=0,LT=null,LE='',diaSel=-1,pedido=0,rota='',comp=null,mHoje='cliques',mPub='conversas',mHora='conversas',G=null,ultimo=null;
 const nf=(v,d=0)=>isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'0';
 const rs=v=>oculto?'R$\u00a0••••':isFinite(v)?'R$\u00a0'+nf(v,2):'sem dados';
 const pl=(n,a,b)=>nf(n)+' '+(Math.round(n)==1?a:b),q=(a,b)=>b?a/b:NaN;
-const dt=s=>{const[a,m,d]=s.split('-');return new Date(a,m-1,d)},mais=n=>{const d=dt(BASE.hoje);d.setDate(d.getDate()+1+Math.floor(n));return d};
-const dc=d=>d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','').replace(' de ',' '),dl=d=>d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+const dt=s=>{const[a,m,d]=s.split('-');return new Date(a,m-1,d)};
+const dc=d=>d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','').replace(' de ',' ');
 const K=[ // boa: 1 subir é bom, -1 cair é bom, 0 neutro
  {k:'gasto',n:'Investido',d:'total em anúncios',f:rs,v:m=>m.gasto,boa:0},
  {k:'conversas',n:'Conversas',d:'iniciadas no WhatsApp',f:v=>nf(v),v:m=>m.conversas,boa:1},
@@ -22,32 +22,19 @@ const K=[ // boa: 1 subir é bom, -1 cair é bom, 0 neutro
  {k:'freq',n:'Frequência',d:'vezes que cada um viu',f:v=>isFinite(v)?nf(v,2):'indisponível',v:m=>q(m.impressoes,m.alcance),boa:0}];
 const kp=k=>K.find(x=>x.k==k),val=(k,m)=>{const v=kp(k).v(m);return isFinite(v)||k=='alcance'||k=='freq'?kp(k).f(v):'nenhuma'};
 const delta=(x,a,b)=>{const p=(x.v(a)/x.v(b)-1)*100;if(!isFinite(p))return'<em class="dl">sem comparação</em>';if(Math.abs(p)<.5)return'<em class="dl">estável</em>';return`<em class="dl ${!x.boa?'':p*x.boa>0?'b':'r'}">${p>0?'▲':'▼'} ${nf(Math.abs(p))}%</em>`};
-const orc=()=>D.campanhas.reduce((s,c)=>s+c.orcamento,0),durar=(x=0)=>orc()?Math.max(0,D.conta.saldo+x*(1-BASE.imposto))/orc():0;
+const orc=()=>D.campanhas.reduce((s,c)=>s+c.orcamento,0);
 const arte=(a,x='')=>`<span class="arte">${pv(a)}${a.imagem?`<img data-foto="${E(a.imagem)}" alt="">`:''}${x}</span>`;
 const camp=a=>D.campanhas.find(c=>c.id==a.campanha),ehConv=a=>camp(a).tipo=='conversas';
 const seg=(id,at,l,r)=>`<div class="seg" id="${id}" role="group" aria-label="${r}">${l.map(z=>`<button data-v="${z[0]}" aria-pressed="${z[0]==at}">${z[1]}</button>`).join('')}</div>`;
 const mm=l=>`<span class="mm">${l.map(z=>`<span>${z[0]}<b>${z[1]}</b></span>`).join('')}</span>`;
 const fala=t=>{const a=$('aviso');a.textContent=t;a.hidden=false;clearTimeout(fala.t);fala.t=setTimeout(()=>a.hidden=true,2600)};
 
-/* avisos calculados a partir dos dados */
-function avisos(){
-  const S=D.saldo,h=D.hoje.horas,tg=h.reduce((t,z)=>t+z.gasto,0),hm=h.reduce((b,z,i)=>z.gasto>h[b].gasto?i:b,0),en=D.anuncios.filter(a=>a.m.gasto>0).sort((a,b)=>b.m.gasto-a.m.gasto);
-  const L=[],n=durar(),m=D.resumo.atual,md=kp('cpr').v(m),an=kp('cpr').v(D.resumo.anterior);
-  if(D.conta.prepago&&n<9)L.push({t:n<4?'agir':'saber',i:'cart',a:n<4?'Hora de programar a recarga':'Programe a próxima recarga',b:`${S.informado?'No ritmo atual':'Pela estimativa do painel'}, o saldo dura até ${dl(mais(n))}. Sem saldo, os anúncios param.`,pr:'saldo'});
-  const cv=D.anuncios.filter(ehConv);
-  if(S.parados)L.push({t:'agir',i:'hora',a:`${pl(S.parados,'dia','dias')} sem anúncio no ar`,b:`${S.par.map(p=>faixaP(p.a,p.b)).join(' e ')}. Sem saldo, a conta para e perde o ritmo.`,pr:'saldo'});
-  if(tg>0&&h[hm].gasto/tg>.5)L.push({t:'saber',i:'hoje',a:`${nf(h[hm].gasto/tg*100)}% do gasto de hoje saiu entre ${hm}h e ${hm+1}h`,b:`Nessa hora chegaram ${pl(h[hm].conversas,'conversa','conversas')}. Vale conferir se todas foram respondidas.`,ir:'hoje'});
-  if(en.length>10){let ac=0,k=0;while(ac<D.resumo.atual.gasto*.5&&k<en.length)ac+=en[k++].m.gasto;L.push({t:'saber',i:'cria',a:`${pl(k,'anúncio leva','anúncios levam')} metade do dinheiro`,b:`São ${en.length} anúncios que gastaram no período. A maioria recebe pouco, e aí fica difícil saber se funciona.`,ir:'criativos'})}
-  if(ultF&&diasF>=4)L.push({t:'saber',i:'insta',a:`${pl(diasF,'dia','dias')} sem post novo no feed`,b:`O último foi "${ultF.t}", em ${dc(dt(ultF.data.slice(0,10)))}.`,ir:'instagram'});
-  cv.filter(a=>veredito(a)[0]=='r').sort((a,b)=>b.m.gasto-a.m.gasto).slice(0,3).forEach(a=>L.push({t:'agir',i:'cria',a:`${a.nome} está saindo caro`,b:a.m.conversas?`Cada conversa custa ${val('cpr',a.m)}, contra ${rs(md)} na média da conta. Vale conversar sobre trocar esse criativo.`:`Já gastou ${rs(a.m.gasto)} sem trazer conversa.`,ad:a.id}));
-  const be=cv.filter(a=>a.m.conversas>=5).sort((a,b)=>kp('cpr').v(a.m)-kp('cpr').v(b.m))[0];
-  if(be)L.push({t:'bom',i:'ok',a:`${be.nome} traz a conversa mais barata`,b:`${val('cpr',be.m)} por conversa ${noP()}. Boa base para os próximos criativos.`,ad:be.id});
-  const p=(md/an-1)*100;if(isFinite(p)&&Math.abs(p)>=5)L.push({t:p<0?'bom':'agir',i:p<0?'ok':'info',a:`Custo por conversa ${p<0?'caiu':'subiu'} ${nf(Math.abs(p))}%`,b:`Era ${rs(an)} ${antP()} e agora está em ${rs(md)}.`,ir:'visao'});
-  D.campanhas.forEach(c=>{if(kp('freq').v(c.m)>3)L.push({t:'saber',i:'pub',a:`Público de "${c.nome}" já viu bastante`,b:`Em média ${val('freq',c.m)} vezes por pessoa no período. Criativo novo ajuda a não cansar.`,ca:c.id});
-    c.conjuntos.filter(s=>s.aprendizado).forEach(s=>L.push({t:'saber',i:'info',a:`"${s.nome}" está em aprendizado`,b:'A Meta ainda testa para quem entregar. É normal o custo oscilar nessa fase.',ca:c.id}))});
-  const o={agir:0,saber:1,bom:2};return L.sort((a,b)=>o[a.t]-o[b.t]);
-}
-const av=a=>`<button class="av ${a.t}" ${a.ad?`data-ad="${E(a.ad)}"`:a.pr?`data-pr="${a.pr}"`:a.ca?`data-ca="${E(a.ca)}"`:`data-ir="${a.ir}"`}><span>${ic(a.i)}</span><b>${E(a.a)}</b><p>${E(a.b)}</p></button>`;
+/* leitura do período: textos prontos, mostrados como chegam */
+const TX=t=>{const h=E(t);return oculto?h.replace(/R\$[\s\u00a0]?[\d.]+(,\d+)?/g,'R$\u00a0••••'):h};
+const ab=o=>!o?'':o.detalhe&&LT?.detalhes?.[o.detalhe]?`data-det="${E(o.detalhe)}"`:o.anuncio&&D.anuncios.some(a=>a.id==o.anuncio)?`data-ad="${E(o.anuncio)}"`:o.campanha&&D.campanhas.some(c=>c.id==o.campanha)?`data-ca="${E(o.campanha)}"`:T[o.tela]?`data-ir="${E(o.tela)}"`:'';
+const IA={saldo:'cart',hora:'hora',hoje:'hoje',criativo:'cria',instagram:'insta',publico:'pub',ok:'ok',info:'info'},avisos=()=>LT?.avisos||[];
+const espera=()=>LE=='lendo'?'<p class="p q lendo">Lendo este período</p>':LE=='erro'?'<p class="p q">Não deu para ler esta parte agora.</p><p><button class="bt" data-reler>Tentar de novo</button></p>':`<p class="p q">${BASE.exemplo?'No exemplo, esta parte só aparece nos períodos prontos do menu.':'Indisponível neste período.'}</p>`;
+const av=a=>`<button class="av ${/^(agir|saber|bom)$/.test(a.tipo)?a.tipo:'saber'}" ${ab(a.abre)}><span>${ic(IA[a.icone]||'info')}</span><b>${TX(a.titulo)}</b><p>${TX(a.texto)}</p></button>`;
 const cartao=(a,top,rot)=>{const c=ehConv(a),l=[...(c?[['Conversas',nf(a.m.conversas)],['Por conversa',val('cpr',a.m)]]:[['Alcance',nf(a.m.alcance)],['CPM',val('cpm',a.m)]]),['CTR',val('ctr',a.m)],['Gasto',rs(a.m.gasto)]];
   return`<button class="ad${top?' top':''}" data-ad="${E(a.id)}" ${comp?`aria-pressed="${comp.includes(a.id)}"`:''}><span class="et${top?' o':''}">${rot||E(a.formato)}</span><span class="ck">${ic('ok')}</span>${arte(a)}<h3>${E(a.nome)}</h3>${vd(a)}${top?mm(l):`<span>${l.map(z=>`<span class="r">${z[0]} <b>${z[1]}</b></span>`).join('')}</span>`}</button>`};
 
@@ -74,11 +61,9 @@ function dia(){
   c.innerHTML=`<header><h3>${s[0].toUpperCase()+s.slice(1)}</h3><button class="ic" id="fDia" aria-label="Fechar o dia">${ic('x')}</button></header><ul>${D.campanhas.map(k=>{const m=d.campanhas?.[k.id]||{gasto:0,conversas:0,cliques:0};return`<li><span>${E(k.nome)}</span><b>${rs(m.gasto)}</b><b>${k.tipo=='conversas'?pl(m.conversas,'conversa','conversas'):pl(m.cliques,'clique','cliques')}</b></li>`}).join('')}</ul>`;
 }
 function tanque(){
-  const n=durar(recarga),b=durar(),o=orc(),r=$('recarga');
+  const l=LT.saldo.recargas,z=l[recarga]||l[0],n=z.dias,b=l[0].dias,r=$('recarga');
   $('tanque').innerHTML=Array.from({length:28},(_,i)=>`<i style="--h:${Math.max(0,Math.min(1,b-i))*100}%;--t:${Math.max(0,Math.min(1,n-i))*100}%"></i>`).join('');
-  $('rVal').textContent=recarga?'+ R$ '+nf(recarga):'arraste';r.style.setProperty('--v',recarga/r.max*100+'%');r.setAttribute('aria-valuetext',rs(recarga));
-  const m=D.resumo.atual,c=recarga*(1-BASE.imposto)*(q(m.conversas,m.gasto)||0);
-  $('sim').textContent=recarga?`Anúncios no ar até ${dl(mais(n))} e cerca de ${pl(Math.round(c),'conversa a mais','conversas a mais')}. Estimativa pelo resultado do período escolhido, já sem os impostos.`:'Arraste para ver até quando os anúncios ficam no ar e quantas conversas a recarga pode trazer.';
+  $('rVal').textContent=recarga?'+ '+rs0(z.valor):'arraste';r.style.setProperty('--v',recarga/r.max*100+'%');r.setAttribute('aria-valuetext',rs0(z.valor));$('sim').innerHTML=TX(z.texto);
 }
 function pontos(){
   const s=$('pontos');if(!s)return;const m=D.resumo.atual,cl=Math.round(q(m.cliques,m.impressoes)*1000)||0,cv=Math.round(q(m.conversas,m.impressoes)*1000)||0,W=s.clientWidth;if(!W)return;
@@ -90,7 +75,7 @@ function pontos(){
 
 const T={
 visao(){
-  const a=D.resumo.atual,b=D.resumo.anterior,x=kp('cpr'),df=x.v(a)-x.v(b),c=D.conta,L=avisos(),n=durar(),mx=Math.max(100,Math.ceil(orc()*20/100)*100);recarga=Math.min(recarga,mx);
+  const a=D.resumo.atual,b=D.resumo.anterior,x=kp('cpr'),df=x.v(a)-x.v(b),L=avisos(),S=LT?.saldo,rc=S?.recargas?.length>1;recarga=rc?Math.min(recarga,S.recargas.length-1):0;
   const tile=(z,g)=>`<button data-met="${z.k}" aria-pressed="${z.k==met}"><span>${z.n}</span><b class="n" data-c="${z.k}">${z.f(z.v(a))}</b>${delta(z,a,b)}${g?'':` <small class="q">${z.d}</small>`}</button>`;
   const cl=Math.round(q(a.cliques,a.impressoes)*1000)||0,cv=Math.round(q(a.conversas,a.impressoes)*1000)||0;
   const pod=D.anuncios.filter(ehConv).sort((p,r)=>r.m.conversas-p.m.conversas).slice(0,3);
@@ -99,9 +84,9 @@ visao(){
     <div class="corpo"><div class="leg"><b id="gNome"></b><span><i></i>Este período</span><span><i class="a"></i>Anterior</span></div>
     <div class="graf" id="graf"><svg id="svg" tabindex="0" role="img" aria-label="Gráfico por dia. Use as setas para percorrer e Enter para abrir o dia."></svg><div class="dica" id="dica" hidden></div></div>
     <small class="q">Toque em um dia para ver o que cada campanha fez.</small><div class="dia" id="dia" hidden></div></div>
-    <div class="sec">${K.slice(4).map(z=>tile(z)).join('')}</div>${isFinite(a.alcance)?'':`<div class="corpo" style="flex:none;border-top:1px solid var(--linha)"><p class="p q">Alcance e frequência não podem ser somados dia a dia, porque a mesma pessoa se repete. Este intervalo ainda não foi lido pronto da Meta.</p>${PAINEL.alcance?'<p><button class="bt" data-alc>Ler o alcance deste período</button></p>':''}</div>`}</section>
-  <section class="sal ouro"><h2>${D.saldo.informado?'Saldo para anunciar':'Saldo estimado'}</h2><div class="n">${isFinite(c.saldo)?rs0(c.saldo):'indisponível'}</div>${c.prepago&&!isFinite(c.saldo)?'<p class="ate">A Meta não informou o saldo desta conta.</p>':c.prepago?`<p class="ate">${n<1?'Acaba hoje. Recarregue para não parar.':`Dura até por volta de ${dl(mais(n))}, a ${rs(orc())} por dia`}</p><div class="tanque" id="tanque" role="img" aria-label="Saldo cobre cerca de ${nf(n,1)} dias dos próximos 28"></div><label for="recarga">E se eu recarregar? <b id="rVal"></b></label><input type="range" id="recarga" min="0" max="${mx}" step="50" value="${recarga}"><p class="sim" id="sim"></p><button class="p" data-pr="saldo" style="text-decoration:underline;text-align:left;min-height:32px">${D.saldo.informado?'Ver depósitos e gasto':'A Meta não informa o saldo aqui. Veja como o painel calcula.'}</button>`:'<p class="ate">A Meta cobra automaticamente no cartão cadastrado.</p>'}</section></div>
-  <div class="g v2">${dinheiro()}<section class="placa"><div class="tit"><h2>Vale saber</h2><a href="#avisos">Ver ${pl(L.length,'aviso','avisos')}</a></div><div class="avs">${L.filter(z=>z.i!='cart'&&!prioridades().some(p=>z.ad&&p.a.includes(z.ad))).slice(0,5).map(av).join('')}</div></section></div>
+    <div class="sec">${K.slice(4).map(z=>tile(z)).join('')}</div>${isFinite(a.alcance)?'':`<div class="corpo" style="flex:none;border-top:1px solid var(--linha)"><p class="p q">Alcance e frequência não podem ser somados dia a dia, porque a mesma pessoa se repete. ${LE=='lendo'?'Lendo o valor deste período.':'O valor deste período não chegou.'}</p></div>`}</section>
+  <section class="sal ouro"><h2>${S?TX(S.titulo):'Saldo'}</h2>${S?`<div class="n">${rs0(S.valor)}</div><p class="ate">${TX(S.texto)}</p>${rc?`<div class="tanque" id="tanque" role="img" aria-label="Saldo cobre cerca de ${nf(S.dias,1)} dias dos próximos 28"></div><label for="recarga">E se eu recarregar? <b id="rVal"></b></label><input type="range" id="recarga" min="0" max="${S.recargas.length-1}" step="1" value="${recarga}"><p class="sim" id="sim"></p>`:''}${S.nota?`<button class="p" ${ab(S.abre)} style="text-decoration:underline;text-align:left;min-height:32px">${TX(S.nota)}</button>`:''}`:espera()+(LT?.detalhes?.saldo?'<button class="p" data-det="saldo" style="text-decoration:underline;text-align:left;min-height:32px">Entenda por quê</button>':'')}</section></div>
+  <div class="g v2">${dinheiro()}<section class="placa"><div class="tit"><h2>Vale saber</h2>${L.length?`<a href="#avisos">Ver ${pl(L.length,'aviso','avisos')}</a>`:''}</div><div class="avs">${LT?.avisos?L.filter(z=>z.resumo).slice(0,5).map(av).join('')||'<p class="p q">Nada a destacar neste período.</p>':espera()}</div></section></div>
   <section class="placa mil g"><div><h2>De cada mil exibições, ${pl(cl,'vira clique','viram clique')}${cv?` e ${pl(cv,'vira conversa','viram conversa')}`:''}</h2><ul id="etapas">${[['Viram',a.impressoes],['Clicaram',a.cliques],['Chamaram',a.conversas]].map((z,i)=>`<li><button data-et="${i}"><i></i>${z[0]}${i?`<span class="pc">${nf(q(z[1],[a.impressoes,a.cliques][i-1])*100||0,i==1?2:0)}% ${i==1?'de quem viu':'de quem clicou'}</span>`:''}<b class="n">${nf(z[1])}</b></button></li>`).join('')}</ul><p class="fim">Vendas não chegam por esta conexão. Para saber quanto cada real vendeu, falta ligar o controle do atendimento.</p></div><svg id="pontos" role="img" aria-label="Mil pontos: ${cl} cliques e ${cv} conversas"></svg></section>
   <div class="g v2"><section class="placa"><div class="tit"><h2>Criativos que mais trazem conversa</h2><a href="#criativos">Ver todos</a></div><div class="podio">${pod.map((p,i)=>`<button class="ad" data-ad="${E(p.id)}"><span class="et${i?'':' o'}">${i+1}º lugar</span>${arte(p)}<h3>${E(p.nome)}</h3><span class="p q">${pl(p.m.conversas,'conversa','conversas')}, ${val('cpr',p.m)} cada</span>${vd(p)}</button>`).join('')}</div></section>${miniIG()}</div>`},
 hoje(){
@@ -128,11 +113,11 @@ horarios(){
   return`<div class="cabe"><div><h1 tabindex="-1" id="hT"></h1><p>Bom momento para ter alguém pronto para responder no WhatsApp.</p></div>${seg('sHora',mHora,[['conversas','Conversas'],['cliques','Cliques']],'Métrica')}</div><section class="placa"><div class="calor" id="calor"></div><div class="leitura"><p id="lei"></p><span class="esc">menos <i></i> mais</span></div></section>`},
 avisos(){
   const L=avisos(),g=[['agir','Pede atenção'],['saber','Bom saber'],['bom','Indo bem']];
-  return`<div class="cabe"><div><h1 tabindex="-1">${L.some(a=>a.t=='agir')?pl(L.filter(a=>a.t=='agir').length,'ponto pede atenção','pontos pedem atenção'):'Nada pedindo atenção agora'}</h1><p>Avisos calculados a partir dos números do período escolhido. Toque para ver de onde vem cada um.</p></div></div><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">${g.map(z=>{const l=L.filter(a=>a.t==z[0]);return l.length?`<section class="placa"><div class="tit"><h2>${z[1]}</h2></div><div class="avs">${l.map(av).join('')}</div></section>`:''}).join('')}</div>`}
+  return`<div class="cabe"><div><h1 tabindex="-1">${!LT?.avisos?'Avisos':L.some(a=>a.tipo=='agir')?pl(L.filter(a=>a.tipo=='agir').length,'ponto pede atenção','pontos pedem atenção'):'Nada pedindo atenção agora'}</h1><p>Avisos sobre o período escolhido. Toque para abrir o que cada um cita.</p></div></div>${LT?.avisos?'':`<section class="placa">${espera()}</section>`}<div class="g" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">${g.map(z=>{const l=L.filter(a=>a.tipo==z[0]);return l.length?`<section class="placa"><div class="tit"><h2>${z[1]}</h2></div><div class="avs">${l.map(av).join('')}</div></section>`:''}).join('')}</div>`}
 };
 function galeria(){
   const x=kp(ordem),L=D.anuncios.filter(a=>a.m.impressoes>0&&(!filtro||a.campanha==filtro)),nota=a=>{const v=x.v(a.m);return ordem=='cpr'?(a.m.conversas?v:1e9):-(isFinite(v)?v:0)};L.sort((a,b)=>nota(a)-nota(b));
-  $('gal').className='gal'+(comp?' cmp':'');$('cDica').textContent=comp?`Escolha dois criativos para colocar lado a lado (${comp.length} de 2).`:`Toque para ver o anúncio completo. "Candidato a mais verba" tem 8 conversas ou mais e custa pelo menos 20% menos que a média. "Rever" custa 50% mais, ou gastou 4 vezes a média quase sem conversa.`;
+  $('gal').className='gal'+(comp?' cmp':'');$('cDica').textContent=comp?`Escolha dois criativos para colocar lado a lado (${comp.length} de 2).`:`Toque para ver o anúncio completo. ${LT?.legenda_vereditos||''}`;
   $('gal').innerHTML=L.map((a,i)=>cartao(a,!i&&L.length>1,!i&&L.length>1?$('ordem').selectedOptions[0].text:'')).join('');
 }
 function horas(){
@@ -168,14 +153,14 @@ let larg='';const obs=new ResizeObserver(()=>{if(!$('graf')||!$('pontos'))return
 
 const TELAS=[['visao','Visão geral','casa'],['hoje','Hoje','hoje'],['campanhas','Campanhas','camp'],['criativos','Criativos','cria'],0,['instagram','Seu Instagram','insta'],['publico','Público','pub'],['horarios','Horários','hora'],0,['avisos','Avisos','sino']];
 function menu(){
-  const n=avisos().filter(a=>a.t=='agir').length,li=(t,c)=>`<a href="#${t[0]}" ${t[0]==rota?'aria-current="page"':''}>${ic(t[2])}${t[1]}${c&&t[0]=='avisos'&&n?`<span class="cont">${n}</span>`:''}</a>`;
+  const n=avisos().filter(a=>a.tipo=='agir').length,li=(t,c)=>`<a href="#${t[0]}" ${t[0]==rota?'aria-current="page"':''}>${ic(t[2])}${t[1]}${c&&t[0]=='avisos'&&n?`<span class="cont">${n}</span>`:''}</a>`;
   $('nav').innerHTML=TELAS.map(t=>t?li(t,1):'<hr>').join('');
   $('pe').innerHTML=TELAS.slice(0,4).map(t=>li([t[0],t[1].replace(' geral',''),t[2]])).join('')+`<button id="bMais" ${['instagram','publico','horarios','avisos'].includes(rota)?'aria-current="page"':''}>${ic('mais')}Mais${n?'<em></em>':''}</button>`;
-  $('reserva').innerHTML=`<small class="q">${D.saldo.informado?'Saldo':'Saldo estimado'}</small><b class="n">${isFinite(D.conta.saldo)?rs0(D.conta.saldo):'indisponível'}</b>${D.conta.prepago&&isFinite(D.conta.saldo)?`<i style="--w:${Math.min(100,durar()/14*100)}%"></i><small class="q">dura ${durar()<1?'menos de 1 dia':'cerca de '+pl(Math.floor(durar()),'dia','dias')}</small>`:''}`;
+  const S=LT?.saldo;$('reserva').innerHTML=`<small class="q">${S?TX(S.titulo):'Saldo'}</small><b class="n">${S?rs0(S.valor):LE=='lendo'?'lendo':'indisponível'}</b>${S?`<i style="--w:${Math.min(100,S.dias/14*100)}%"></i><small class="q">${TX(S.curto)}</small>`:''}`;
 }
 function tela(anima=true){
   const h=location.hash.slice(1),r=T[h]?h:'visao',nova=r!=rota;rota=r;if(!D)return;if(nova){comp=null}
-  const t=$('tela');t.innerHTML=T[r]();t.classList.remove('entra');if(anima){void t.offsetWidth;t.classList.add('entra')}
+  const t=$('tela'),abertas=anima?[]:$$('.camp').map(c=>c.open);t.innerHTML=T[r]();$$('.camp').forEach((c,i)=>{if(i in abertas)c.open=abertas[i]});t.classList.remove('entra');if(anima){void t.offsetWidth;t.classList.add('entra')}
   pos[r]?.(anima);menu();
   $('dt').hidden=r=='hoje'||r=='instagram';
   $('nota').textContent=(r=='hoje'||r=='instagram'?'':`Período: ${faixaP(PER.a,PER.b)}${PER.b==HJ?', com o dia de hoje ainda incompleto':''}. `)+`Dados lidos em ${D.foto}.`+(BASE.exemplo?' Empresa, números e fotos fictícios, para demonstração.':'')+(D.fora[r]>.5?` Só aparecem ${r=='campanhas'?'campanhas ativas':'anúncios ativos'}. Outros ${rs(D.fora[r])} do período foram gastos no que já está pausado.`:'');
@@ -208,18 +193,24 @@ $('campo').oninput=busca;$('campo').onkeydown=e=>{const p={ArrowDown:1,ArrowUp:-
 /* ações */
 async function copia(){
   const a=D.resumo.atual,b=D.resumo.anterior,x=kp('cpr'),p=(x.v(a)/x.v(b)-1)*100,be=D.anuncios.filter(ehConv).sort((m,n)=>n.m.conversas-m.m.conversas)[0];
-  const t=[`*${D.conta.nome}, ${faixaP(PER.a,PER.b)}*`,BASE.exemplo?'(dados de exemplo, empresa e números fictícios)':'',`Investido: ${rs(a.gasto)}`,`Conversas no WhatsApp: ${nf(a.conversas)}`,`Custo por conversa: ${val('cpr',a)}${isFinite(p)&&Math.abs(p)>=1?` (${p<0?'caiu':'subiu'} ${nf(Math.abs(p))}%)`:''}`,isFinite(a.alcance)?`Alcance: ${nf(a.alcance)} pessoas`:'',be?`Criativo destaque: ${be.nome}`:'',isFinite(D.conta.saldo)?`${D.saldo.informado?'Saldo':'Saldo estimado'}: ${rs(D.conta.saldo)}, dura até ${dl(mais(durar()))}`:''].filter(Boolean).join('\n').replace(/\u00a0/g,' ');
+  const t=[`*${D.conta.nome}, ${faixaP(PER.a,PER.b)}*`,BASE.exemplo?'(dados de exemplo, empresa e números fictícios)':'',`Investido: ${rs(a.gasto)}`,`Conversas no WhatsApp: ${nf(a.conversas)}`,`Custo por conversa: ${val('cpr',a)}${isFinite(p)&&Math.abs(p)>=1?` (${p<0?'caiu':'subiu'} ${nf(Math.abs(p))}%)`:''}`,isFinite(a.alcance)?`Alcance: ${nf(a.alcance)} pessoas`:'',be?`Criativo destaque: ${be.nome}`:'',LT?.saldo?`${LT.saldo.titulo}: ${rs0(LT.saldo.valor)}, ${LT.saldo.curto}`:''].filter(Boolean).join('\n').replace(/\u00a0/g,' ');
   try{await navigator.clipboard.writeText(t);fala('Resumo copiado. É só colar no WhatsApp.')}catch(e){gaveta(topo('Copie o resumo')+`<div class="jc"><blockquote style="white-space:pre-line;user-select:all">${E(t)}</blockquote></div>`)}
 }
 function tema(){const r=document.documentElement,c=r.dataset.tema=='claro'?'escuro':'claro';r.dataset.tema=c;try{localStorage.setItem('tema',c)}catch(e){}}
 function olho(){oculto=!oculto;$('bOlho').setAttribute('aria-pressed',oculto);tela(false);fala(oculto?'Valores em reais ocultos':'Valores visíveis de novo')}
+const ATALHO={hoje:'hoje',ontem:'ontem',h_o:'hoje_e_ontem',7:'ultimos_7',14:'ultimos_14',28:'ultimos_28',30:'ultimos_30',sem:'esta_semana',semp:'semana_passada',mes:'este_mes',mesp:'mes_passado',max:'tudo'};
+/* pede a leitura do período; resposta de um período que já saiu da tela é descartada */
+function le(){
+  const eu=pedido;LT=null;LE='lendo';
+  PAINEL.leitura(isoD(PER.a),isoD(PER.b),D.temAnt,ATALHO[PER.k]).then(l=>{if(eu!=pedido)return;LT=l;LE='';junta(D,l.alcance);tela(false)},()=>{if(eu!=pedido)return;LE='erro';tela(false)});
+}
 async function carrega(manual){
   const eu=++pedido;botDt();
   if(manual){const b=$('bAtual');b.classList.remove('gira');void b.offsetWidth;b.classList.add('gira')}
   if(!D)$('tela').innerHTML='<div class="cabe"><div><h1>Buscando suas campanhas</h1><p>Leva só alguns segundos.</p></div></div>';
   try{const r=calc();dias=r.n;if(eu!=pedido)return;D=r}
   catch(e){if(eu!=pedido)return;if(D)fala('Não deu para atualizar. Mostrando os últimos números.');else $('tela').innerHTML='<div class="cabe"><div><h1>Não conseguimos falar com a Meta agora</h1><p>Seus anúncios continuam rodando normalmente. Só a leitura dos números falhou.</p><p><button class="bt" data-denovo>Tentar de novo</button></p></div></div>';return}
-  diaSel=-1;if(!D.campanhas.some(c=>c.id==filtro))filtro='';
+  le();diaSel=-1;if(!D.campanhas.some(c=>c.id==filtro))filtro='';
   const st=BASE.exemplo?'Dados de exemplo':'Lido em '+D.foto;
   $('ini').textContent=D.conta.nome[0];$('nome1').textContent=$('nome2').textContent=D.conta.nome;$('st1').textContent=$('st2').textContent=st;
   tela();if(manual)0;
@@ -232,9 +223,9 @@ document.addEventListener('click',e=>{
   else if('denovo'in d)location.reload();
   else if(d.r)vaiR(+d.r);
   else if(d.ad){if(comp&&rota=='criativos'&&!$('gav').open){comp=comp.includes(d.ad)?comp.filter(z=>z!=d.ad):[...comp,d.ad].slice(-2);galeria();if(comp.length==2)compara()}else abreAd(d.ad)}
-  else if(d.pr)gaveta(GV[d.pr]());
+  else if(d.det)gaveta(detalhe(LT.detalhes[d.det]));
   else if(d.ses)PAINEL[d.ses]();
-  else if('alc'in d)buscaAlc(b);
+  else if('reler'in d){le();tela(false)}
   else if(d.ca)abreCamp(d.ca);
   else if(d.ir){if(rota==d.ir)scrollTo({top:0,behavior:calmo?'auto':'smooth'});else location.hash=d.ir}
   else if(d.met){met=d.met;$$('[data-met]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.met==met));grafico(1);if($('graf').getBoundingClientRect().top<60)$('graf').scrollIntoView({block:'center',behavior:calmo?'auto':'smooth'})}
@@ -254,63 +245,38 @@ const noP=()=>({hoje:'hoje',ontem:'ontem',h_o:'entre ontem e hoje',sem:'nesta se
 const antP=()=>D.n==1?'no dia anterior':`nos ${D.n} dias anteriores`;
 const rs0=v=>oculto?rs(v):'R$\u00a0'+nf(v);
 const SEM=v=>isFinite(v)?nf(v):'indisponível';
-const chC=m=>q(m.conversas,m.cliques);
-function veredito(a){
-  const md=kp('cpr').v(D.resumo.atual),m=a.m,c=kp('cpr').v(m);
-  if(!m.impressoes)return['q','Sem entrega no período'];
-  if(m.conversas>=8&&c<=md*.8)return['b','Candidato a mais verba'];
-  if(m.conversas>=3?c>=md*1.5:m.gasto>=md*4)return['r','Rever'];
-  return m.conversas>=5?['m','Dentro da média']:['q','Poucos dados ainda'];
-}
-const vd=a=>{const v=veredito(a);return`<span class="vd ${v[0]}">${v[1]}</span>`};
+const TOM={bom:'b',ruim:'r',neutro:'m',pouco:'q'},vd=a=>{const v=LT?.vereditos?.[a.id];return v?`<span class="vd ${TOM[v.tom]||'q'}">${TX(v.texto)}</span>`:''};
 const cab=a=>{const l=(a.texto||a.titulo||a.nome).split('\n').map(z=>z.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{20E3}\u{200D}✅®️]/gu,'').trim()).filter(z=>/[\p{L}]{3}/u.test(z));return(l[0]||a.nome).length<34&&l[1]?l[0]+'. '+l[1]:l[0]||a.nome};
 const pv=a=>`<span class="pv"><i>${BASE.perfil?E(BASE.perfil)+' · ':''}${E(a.formato).toLowerCase()}</i><b>${E(cab(a))}</b><u>Enviar mensagem</u></span>`;
-function prioridades(){
-  const L=[],S=D.saldo,n=durar(),m=D.resumo.atual,md=chC(m);
-  if(n<5)L.push({c:'risco_',s:'Risco',i:'cart',n:n<1?'menos de 1 dia':`cerca de ${pl(Math.round(n),'dia','dias')}`,t:`Os anúncios podem parar por volta de ${dl(mais(n))}`,p:`${S.L.length?`O último depósito foi de ${rs0(S.L.at(-1).v)}, em ${dc(dt(S.L.at(-1).data))}. `:''}${S.informado?'Restam':'Pela conta do painel, restam'} cerca de ${rs0(S.resta)}, e as campanhas usam ${rs0(S.orc)} por dia. ${S.parados?`Desde ${dcu(Math.max(0,S.L[0].i-3))} já foram ${pl(S.parados,'dia','dias')} sem anúncio no ar.`:''}`,f:'Ver a conta e as paradas',a:'data-pr="saldo"'});
-  const C=D.campanhas.filter(c=>c.m.conversas>=10).sort((x,y)=>kp('cpr').v(x.m)-kp('cpr').v(y.m)),b=C[0],w=C.at(-1),r=C.length>1?kp('cpr').v(w.m)/kp('cpr').v(b.m):0;
-  if(r>=1.3)L.push({c:'oport',s:'Oportunidade',i:'ok',n:`${nf(r,1)}x`,t:`é quanto a conversa de "${w.nome}" custa em relação a "${b.nome}"`,p:`São ${val('cpr',w.m)} contra ${val('cpr',b.m)}, no mesmo período. Antes de mover verba, veja com o atendimento qual das duas fecha mais vendas.`,f:'Comparar as campanhas',a:'data-pr="verba"'});
-  const g=D.anuncios.filter(a=>a.m.cliques>=20&&a.m.gasto>=m.gasto*.04&&chC(a.m)<md*.7).sort((x,y)=>y.m.gasto-x.m.gasto)[0];
-  if(g)L.push({c:'garg',s:'Gargalo',i:'info',n:`${nf(chC(g.m)*100)}%`,t:`dos cliques em "${g.nome}" viram conversa`,p:`Na conta toda são ${nf(md*100)}%. O anúncio levou ${rs(g.m.gasto)}, teve ${pl(g.m.cliques,'clique','cliques')} e trouxe ${pl(g.m.conversas,'conversa','conversas')}. Muita gente clica e não chama.`,f:'Abrir o anúncio',a:`data-ad="${E(g.id)}"`});
-  return L.slice(0,3);
-}
-const blocoPri=()=>{const L=prioridades();return L.length?`<section class="agora"><h2>O que fazer agora</h2><div class="pri">${L.map(z=>`<button class="${z.c}" ${z.a}><small>${ic(z.i)}${z.s}</small><span class="n">${z.n}</span><b class="t">${E(z.t)}</b><p>${E(z.p)}</p><span class="f">${z.f}</span></button>`).join('')}</div></section>`:''};
+const PRI={risco:['risco_','Risco','cart'],oportunidade:['oport','Oportunidade','ok'],gargalo:['garg','Gargalo','info']};
+const blocoPri=()=>{const L=LT?.prioridades;if(L&&!L.length)return'';return`<section class="agora"><h2>O que fazer agora</h2>${L?`<div class="pri">${L.slice(0,3).map(z=>{const p=PRI[z.tipo]||PRI.gargalo;return`<button class="${p[0]}" ${ab(z.abre)}><small>${ic(p[2])}${p[1]}</small><span class="n">${TX(z.destaque)}</span><b class="t">${TX(z.titulo)}</b><p>${TX(z.texto)}</p><span class="f">${TX(z.acao)}</span></button>`}).join('')}</div>`:`<div class="placa">${espera()}</div>`}</section>`};
 function dinheiro(){
   const m=D.resumo.atual,L=[...D.campanhas].filter(c=>c.m.gasto>0).sort((a,b)=>b.m.gasto-a.m.gasto).map(c=>({n:c.nome,g:c.m.gasto,c:c.m.conversas,id:c.id}));
   if(D.fora.campanhas>.5)L.push({n:'Campanhas já pausadas',g:D.fora.campanhas,c:D.fora.conv});
   const p=(v,t)=>nf(q(v,t)*100||0);
   return`<section class="placa"><div class="tit"><h2>Para onde foi seu dinheiro</h2><a href="#campanhas">Ver campanhas</a></div>${L.length?`<div class="din">${L.map(z=>`<div><header><b>${E(z.n)}</b><span class="q">${z.c?rs(z.g/z.c)+' por conversa':'sem conversas'}</span></header><div class="bb"><span>Dinheiro</span><i style="--w:${p(z.g,m.gasto)}%"></i><em>${p(z.g,m.gasto)}%</em><span>Conversas</span><i class="c" style="--w:${p(z.c,m.conversas)}%"></i><em>${p(z.c,m.conversas)}%</em></div></div>`).join('')}</div><p class="p q" style="margin-top:16px">Quando a barra de conversas é maior que a de dinheiro, a campanha rende acima da média. Conversa ainda não é venda.</p>`:'<p class="q">Não houve gasto neste período.</p>'}</section>`;
 }
-/* gavetas das prioridades */
-const GV={saldo(){const S=D.saldo,F=S.ciclos.slice(0,-1).filter(c=>c.liq),dif=Math.max(0,...F.map(c=>Math.abs(c.liq-c.gasto)));if(!isFinite(S.resta))return topo('Saldo')+`<div class="jc"><h2>Saldo indisponível</h2><p>A Meta não informou o saldo desta conta, e o histórico de depósitos também não chegou.</p></div>`;
- return topo('Fôlego do saldo')+`<div class="jc"><h2>Restam cerca de ${rs0(S.resta)} para anunciar</h2><p>${S.informado?`Valor informado pela Meta em ${BASE.foto}.`:`É uma estimativa do painel, não o saldo informado pela Meta. A conta soma os depósitos do histórico da conta, tira ${nf(BASE.imposto*100,2)}% de impostos que a Meta repassa no Brasil e desconta o que foi gasto até ${BASE.foto}.`}</p>
-  ${S.ciclos.length?`<h3>Depósitos e gasto</h3>${!S.informado&&F.length?`<p>${F.length==1?'No ciclo já encerrado':`Nos ${F.length} ciclos já encerrados`}, a diferença entre a conta e o gasto foi de até ${rs(dif)}.</p>`:''}<table class="tab"><tr><th>Ciclo</th><th>Depósito</th><th>Vira anúncio</th><th>Gasto</th></tr>${S.ciclos.map((c,i)=>`<tr><td>${faixaP(c.ini,c.fim??c.ini)}${i==S.ciclos.length-1?', em curso':''}</td><td>${rs(c.dep)}</td><td>${rs(c.liq)}</td><td>${rs(c.gasto)}</td></tr>`).join('')}</table>`:''}
-  ${S.par.length?`<h3>Dias sem anúncio no ar</h3><p>${S.par.map(p=>{const l=S.L.find(l=>l.i>p.b);return`${faixaP(p.a,p.b)}: ${pl(p.b-p.a+1,'dia','dias')}.${l&&l.i==p.b+1?` Os anúncios voltaram no dia do depósito de ${dc(dt(l.data))}.`:''}`}).join('<br>')}</p><p>Nos 30 dias anteriores a hoje, os dias com anúncio tiveram em média ${pl(S.media,'conversa','conversas')}. Não dá para afirmar quantas viriam nos dias parados.</p>`:''}
-  <h3>Próximo passo</h3><p>Combine um dia fixo de recarga. A ${rs(S.orc)} por dia, cada depósito de ${rs(500)} cobre cerca de ${nf(500*(1-BASE.imposto)/S.orc,1)} dias.</p></div>`},
- verba(){const m=D.resumo.atual,L=[...D.campanhas].sort((a,b)=>(kp('cpr').v(a.m)||1e9)-(kp('cpr').v(b.m)||1e9));return topo('Comparar campanhas')+`<div class="jc"><h2>Quanto custa cada conversa</h2><table class="tab"><tr><th>Campanha</th><th>Por conversa</th><th>Dinheiro</th><th>Conversas</th></tr>${L.map(c=>`<tr><td>${E(c.nome)}</td><td><b>${val('cpr',c.m)}</b></td><td>${nf(q(c.m.gasto,m.gasto)*100||0)}%</td><td>${nf(q(c.m.conversas,m.conversas)*100||0)}%</td></tr>`).join('')}</table>
-  <h3>Antes de mover verba</h3><p>Cada campanha fala com um público e vende algo diferente. A conversa mais barata só é melhor se também virar venda. A Meta não informa vendas por esta conexão.</p><h3>Como testar</h3><p>Pergunte ao atendimento quantas conversas de cada campanha fecharam no período. Se a proporção for parecida, passe uma parte pequena do orçamento para a campanha mais barata e compare depois de 7 dias.</p></div>`}};
+/* detalhe que a API manda pronto, em blocos: título, parágrafo ou tabela */
+const detalhe=d=>topo(TX(d.titulo))+`<div class="jc">${d.blocos.map((b,i)=>b.tabela?`<table class="tab"><tr>${b.tabela[0].map(c=>`<th>${TX(c)}</th>`).join('')}</tr>${b.tabela.slice(1).map(l=>`<tr>${l.map(c=>`<td>${TX(c)}</td>`).join('')}</tr>`).join('')}</table>`:b.h?(i?`<h3>${TX(b.h)}</h3>`:`<h2>${TX(b.h)}</h2>`):`<p>${TX(b.p)}</p>`).join('')}</div>`;
 /* Instagram */
-let cIG='soma';const vIG=p=>cIG=='c'?p.c:cIG=='m'?p.m:p.c+p.m,TI={gente:'Pessoas e bastidores',oferta:'Ofertas'};
-const FEED=BASE.ig.filter(p=>p.k!='story'),ultF=FEED[0],diasF=ultF?HJ-ixD(ultF.data.slice(0,10)):0,topIG=()=>[...FEED].sort((a,b)=>vIG(b)-vIG(a));
+let cIG='soma';const vIG=p=>cIG=='c'?p.c:cIG=='m'?p.m:p.c+p.m;
+const FEED=BASE.ig.filter(p=>!p.story),ultF=FEED[0],diasF=ultF?HJ-ixD(ultF.data.slice(0,10)):0,topIG=()=>[...FEED].sort((a,b)=>vIG(b)-vIG(a));
 const quando=p=>dc(dt(p.data.slice(0,10)))+(p.data[10]?', '+p.data.slice(11).replace(':','h'):'');
 const reac=p=>`${pl(p.c,'curtida','curtidas')} e ${pl(p.m,'comentário','comentários')}`;
-function candidato(){for(const p of [...FEED].sort((a,b)=>b.c+b.m-a.c-a.m).slice(0,5)){const c=D.campanhas.find(c=>nu(c.nome).split(/\W+/).some(w=>w.length>6&&!/^(whatsapp|conversas?|mensagens|campanha|remarketing|instagram)$/.test(w)&&nu(p.t).includes(w)));if(c)return{p,c}}}
-const cartIG=(tag,p,extra)=>`<section class="placa ig">${p.img?`<span class="fig"><img data-foto="${E(p.img)}" alt=""></span>`:''}<span class="et" style="position:static">${tag}</span><h3>${E(p.t)}</h3><span class="q">${quando(p)} · ${E(p.f)}</span>${mm([['Curtidas',nf(p.c)],['Comentários',nf(p.m)]])}<p class="p">${extra}</p>${p.u?`<a class="bt" href="${E(p.u)}" target="_blank" rel="noopener">Abrir no Instagram</a>`:''}</section>`;
+const cartIG=(tag,p,extra)=>`<section class="placa ig">${p.img?`<span class="fig"><img data-foto="${E(p.img)}" alt=""></span>`:''}<span class="et" style="position:static">${tag}</span><h3>${E(p.t)}</h3><span class="q">${quando(p)} · ${E(p.f)}</span>${mm([['Curtidas',nf(p.c)],['Comentários',nf(p.m)]])}<p class="p">${TX(extra)}</p>${p.u?`<a class="bt" href="${E(p.u)}" target="_blank" rel="noopener">Abrir no Instagram</a>`:''}</section>`;
 T.instagram=()=>{
   if(!FEED.length)return semDado('Seu Instagram','O Instagram deste cliente ainda não está conectado, ou não há publicações no período lido.');
-  const k=candidato(),st=BASE.ig.find(p=>p.k=='story'),g=['gente','oferta'].map(t=>{const L=FEED.filter(p=>p.k==t);return{t,n:L.length,m:L.reduce((s,p)=>s+p.c+p.m,0)/L.length}}),mx=Math.max(...g.map(z=>z.m||0),1),rz=g.every(z=>z.n>2)?g[0].m/g[1].m:NaN;
-  const caro=k&&[...D.campanhas].filter(c=>c.m.conversas).sort((a,b)=>kp('cpr').v(b.m)-kp('cpr').v(a.m))[0]?.id==k.c.id;
-  return`<div class="cabe"><div><h1 tabindex="-1">${rz>=1.2?`Post de pessoas e bastidores rende ${nf(rz,1)} vezes a reação de uma oferta`:rz<=.83?`Post de oferta rende ${nf(1/rz,1)} vezes a reação dos bastidores`:`${pl(FEED.length,'publicação','publicações')} no feed`}</h1><p>${BASE.perfil?`Perfil ${E(BASE.perfil)}, `:''}${pl(FEED.length,'publicação','publicações')} do feed de ${dc(dt(FEED.at(-1).data.slice(0,10)))} a ${dc(dt(ultF.data.slice(0,10)))}. Reação aqui é curtida mais comentário.</p></div>${seg('sIG',cIG,[['soma','Soma dos dois'],['c','Curtidas'],['m','Comentários']],'Critério de destaque')}</div>
+  const st=BASE.ig.find(p=>p.story),I=LT?.instagram,g=I?.temas||[],mx=Math.max(...g.map(z=>z.media),1);
+  return`<div class="cabe"><div><h1 tabindex="-1">${I?.titulo?TX(I.titulo):`${pl(FEED.length,'publicação','publicações')} no feed`}</h1><p>${BASE.perfil?`Perfil ${E(BASE.perfil)}, `:''}${pl(FEED.length,'publicação','publicações')} do feed de ${dc(dt(FEED.at(-1).data.slice(0,10)))} a ${dc(dt(ultF.data.slice(0,10)))}. Reação aqui é curtida mais comentário.</p></div>${seg('sIG',cIG,[['soma','Soma dos dois'],['c','Curtidas'],['m','Comentários']],'Critério de destaque')}</div>
   <div class="g ig1" id="igt"></div>
   <div class="g v2"><section class="placa"><div class="tit"><h2>Publicações em ordem de destaque</h2></div><div class="posts" id="igl"></div></section>
-  <div class="g" style="margin:0;align-content:start"><section class="placa"><div class="tit"><h2>O que o público mais responde</h2></div><div class="tm">${g.filter(z=>z.n).map(z=>`<div><header><b>${TI[z.t]}</b><span>${nf(z.m)} em média</span></header><i style="--w:${z.m/mx*100}%"></i><small class="q">${z.n} publicações</small></div>`).join('')}</div><p class="p q" style="margin-top:14px">Os temas são separados pela legenda. Reação mostra interesse, não venda.</p></section>
+  <div class="g" style="margin:0;align-content:start"><section class="placa"><div class="tit"><h2>O que o público mais responde</h2></div>${g.length?`<div class="tm">${g.map(z=>`<div><header><b>${TX(z.nome)}</b><span>${nf(z.media)} em média</span></header><i style="--w:${z.media/mx*100}%"></i><small class="q">${pl(z.publicacoes,'publicação','publicações')}</small></div>`).join('')}</div><p class="p q" style="margin-top:14px">Os temas são separados pela legenda. Reação mostra interesse, não venda.</p>`:espera()}</section>
   <section class="placa"><div class="tit"><h2>O que dá para ver hoje</h2></div><ul class="fal">${['Publicações, reels e stories, com data, legenda e link','Curtidas e comentários de cada um'].map(t=>`<li class="sim">${ic('ok')}<span>${t}</span></li>`).join('')}${['Seguidores e visitas ao perfil','Alcance, salvamentos e compartilhamentos de cada post','Resultado de stories e perfil do público'].map(t=>`<li class="nao">${ic('x')}<span>${t}</span></li>`).join('')}</ul><p class="p q" style="margin-top:14px">O que falta depende da API do Instagram, com permissão de estatísticas do perfil.${st?` Último story lido: ${quando(st)}.`:''}</p></section></div></div>`;
 };
 function insta(){
   if(!FEED.length)return;
-  const L=topIG(),k=candidato(),cr={soma:'curtidas mais comentários',c:'curtidas',m:'comentários'}[cIG];
-  const caro=k&&[...D.campanhas].filter(c=>c.m.conversas).sort((a,b)=>kp('cpr').v(b.m)-kp('cpr').v(a.m))[0]?.id==k.c.id;
-  $('igt').innerHTML=cartIG('Último post do feed',ultF,`${diasF?`Há ${pl(diasF,'dia','dias')} sem publicação nova no feed.`:'Publicado hoje.'}`)+cartIG('Maior destaque',L[0],`Critério: mais ${cr} entre as ${FEED.length} publicações lidas.`)+(k?cartIG('Candidato a anúncio',k.p,`${k.p==L[0]?'É o post que mais mexeu com o público e':'Está entre os de maior reação e'} fala do mesmo assunto da campanha "${E(k.c.nome)}"${caro?', que hoje tem a conversa mais cara':''}. Vale um teste, porque reação não garante venda.`):'');
+  const L=topIG(),X=(LT?.instagram?.destaques||[]).map(z=>[z,BASE.ig.find(p=>p.id==z.publicacao)]).filter(z=>z[1]),cr={soma:'curtidas mais comentários',c:'curtidas',m:'comentários'}[cIG];
+  $('igt').innerHTML=cartIG('Último post do feed',ultF,`${diasF?`Há ${pl(diasF,'dia','dias')} sem publicação nova no feed.`:'Publicado hoje.'}`)+cartIG('Maior destaque',L[0],`Critério: mais ${cr} entre as ${FEED.length} publicações lidas.`)+X.map(z=>cartIG(TX(z[0].etiqueta),z[1],z[0].texto)).join('');
   $('igl').innerHTML=L.map(p=>`<a ${p.u?`href="${E(p.u)}" target="_blank" rel="noopener"`:''}><span class="q">${dc(dt(p.data.slice(0,10)))}</span><b>${p.img?`<img data-foto="${E(p.img)}" alt="">`:''}${E(p.t)}</b><span>${nf(p.c)} <small class="q">curt.</small></span><span>${nf(p.m)} <small class="q">coment.</small></span>${ic('dir')}</a>`).join('');
 }
 const miniIG=()=>{if(!FEED.length)return'';const t=[...FEED].sort((a,b)=>b.c+b.m-a.c-a.m)[0];return`<section class="placa"><div class="tit"><h2>Seu Instagram</h2><a href="#instagram">Ver tudo</a></div><div class="din">${[['Último post do feed',ultF,`há ${pl(diasF,'dia','dias')}`],['Maior reação desde '+dc(dt(FEED.at(-1).data.slice(0,10))),t,quando(t)]].map(z=>`<div><small class="q">${z[0]}, ${z[2]}</small><b style="font-size:18px">${E(z[1].t)}</b><span>${reac(z[1])}</span></div>`).join('')}</div></section>`};
@@ -336,8 +302,6 @@ $('cal').onclick=e=>{const b=e.target.closest('button');if(e.target==$('cal'))re
   else if(d.di){const k=+d.di;if(RC.k!='x'||RC.b!=null){RC.k='x';RC.a=k;RC.b=null}else{RC.b=Math.max(RC.a,k);RC.a=Math.min(RC.a,k)}pinCal()}
   else if(b.id=='cOk'){PER={k:RC.k,a:RC.a,b:RC.b??RC.a};COMP=RC.comp;$('cal').close();carrega()}};
 const botDt=()=>{const p=preN();$('dt').innerHTML=`${ic('hora')}<span>${p?p[1]:'Personalizado'}</span><small>${faixaP(PER.a,PER.b)}</small>${ic('baixo')}`};
-/* alcance de um período livre: vem pronto da API, nunca somado */
-async function buscaAlc(b){b.disabled=true;b.textContent='Lendo o alcance';const j=[isoD(PER.a),isoD(PER.b)];try{juntaAlc(BASE,await PAINEL.alcance(...j));carrega()}catch(e){b.textContent='Não deu para ler agora. Tentar de novo';b.disabled=false}}
 const linkPv=a=>a.previa?`<a class="bt ok" style="text-decoration:none;justify-content:center" href="${E(a.previa)}" target="_blank" rel="noopener">Ver como aparece no Instagram</a>`:'';
 const semDado=(t,p)=>`<div class="cabe"><div><h1 tabindex="-1">${t}</h1><p>${p}</p></div></div>`;
 for(const[r,k]of[['hoje','horas'],['horarios','horas'],['publico','idades']])if(BASE.falta.includes(k)){T[r]=()=>semDado('Indisponível nesta leitura','A Meta não entregou estes números agora. O restante do painel continua valendo.');delete pos[r]}
