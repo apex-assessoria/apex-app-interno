@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de anúncios · APEX Assessoria</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e0e0c">
+<!-- Endereço da API do painel, sem barra no fim. Vazio = empresa fictícia.
+     Só o endereço: token, senha ou número de conta nunca entram aqui, porque a página é pública. -->
+<meta name="api-painel" content="https://api.educlead.com.br/ads">
+<link rel="icon" href="/assets/icon-apex.png" sizes="512x512">
+<link rel="apple-touch-icon" href="/assets/icon-apex.png">
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<div class="app">
+  <aside class="lado">
+    <div class="marca"><span id="ini"></span><span><b id="nome1"></b><small class="q" id="st1"></small></span></div>
+    <nav id="nav" aria-label="Telas"></nav>
+    <button class="reserva" id="reserva" data-ir="visao"></button>
+    <footer>Por APEX Assessoria</footer>
+  </aside>
+  <div>
+    <header class="barra">
+      <div class="eu"><span id="nome2"></span><small id="st2"></small></div>
+      <button class="busca" id="bBusca" aria-label="Buscar"></button>
+      <button class="dt" id="dt" title="Escolher o período"></button>
+      <button class="bt" id="bCopia" title="Copiar resumo para o WhatsApp"></button>
+      <button class="ic" id="bOlho" title="Ocultar valores em reais" aria-label="Ocultar valores em reais" aria-pressed="false"></button>
+      <button class="ic" id="bAtual" title="Atualizar" aria-label="Atualizar"></button>
+      <button class="ic" id="bTema" title="Trocar tema" aria-label="Trocar entre tema claro e escuro"></button>
+    </header>
+    <main id="tela"></main>
+    <p class="nota" id="nota"></p>
+  </div>
+</div>
+<nav class="pe" id="pe" aria-label="Telas"></nav>
+
+<dialog id="gav" aria-label="Detalhe"></dialog>
+<dialog id="cal" aria-label="Escolher período"></dialog>
+<dialog id="pal" aria-label="Buscar"><input id="campo" type="text" placeholder="Campanha, conjunto, criativo ou tela" aria-label="Buscar" autocomplete="off"><div id="res"></div></dialog>
+<div id="aviso" role="status" hidden></div>
+<script src="dados.js"></script>
+</body>
+</html>

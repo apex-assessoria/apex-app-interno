@@ -4,3 +4,6 @@ referencia/
 
 # Modelo da pagina de uma oferta: copiar para oferta/<nome>/ e preencher.
 oferta/_modelo/
+
+# Contrato da API do painel: documento de quem desenvolve, nao pagina.
+painel-meta-ads-v2/CONTRATO-API.md
