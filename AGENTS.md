@@ -134,7 +134,7 @@ escritos pela API. Regra que decide o que dizer ao cliente não entra neste repo
 O navegador guarda o tema e, com a API ligada, o acesso do link e a sessão, que somem ao fechar a aba.
 
 Para avaliar o layout com dados fictícios, mesmo com a API ligada, abra `/meta-ads/?exemplo`.
-A cliente entra por um link individual (`#k=`). **Link de cliente nunca entra em commit, PR ou comentário.**
+A cliente entra por um link individual (`#k=`) ou, enquanto a API permitir, direto pelo endereço (entrada aberta, ligada e desligada só no servidor). **Link de cliente nunca entra em commit, PR ou comentário.**
 
 ## O que este projeto não tem, de propósito
 
