@@ -70,8 +70,8 @@ function monta(d) {
   (d.posicionamentos || []).forEach(l => { const i = dentro(l); if (i < 0) return; const z = lug[i][lugares.indexOf(l.nome)]; z[0] += num(l.conversas); z[1] += num(l.gasto) });
   const hora = vazio(() => Array.from({ length: 24 }, () => [0, 0, 0]));
   (d.horas || []).forEach(l => { const i = dentro(l); if (i >= 0 && l.hora >= 0 && l.hora < 24) hora[i][l.hora] = [num(l.gasto), num(l.cliques), num(l.conversas)] });
-  const campanhas = L(d.campanhas, 'campanhas').map(c => { const dias = vazio(() => [0, 0, 0, 0]); L(c.diario, 'campanhas.diario').forEach(l => { const i = dentro(l); if (i >= 0) dias[i] = m4(l) }); return { id: String(c.id), nome: c.nome, objetivo: c.objetivo || '', orcamento: num(c.orcamento_dia), dias, conjuntos: L(c.conjuntos, 'campanhas.conjuntos').map(s => ({ id: String(s.id), nome: s.nome, publico: s.publico || '', aprendizado: !!s.aprendizado })) } });
-  const anuncios = L(d.anuncios, 'anuncios').map(a => { const dias = {}; L(a.diario, 'anuncios.diario').forEach(l => { const i = dentro(l); if (i >= 0) dias[i] = m4(l) }); return { id: String(a.id), nome: a.nome, nome_meta: a.nome_meta || '', formato: a.formato || 'Anúncio', imagem: a.imagem || '', texto: a.texto || '', titulo: a.titulo || '', previa: https(a.previa), campanha: String(a.campanha), conjunto: String(a.conjunto), dias } }).filter(a => campanhas.some(c => c.id == a.campanha));
+  const campanhas = L(d.campanhas, 'campanhas').map(c => { const dias = vazio(() => [0, 0, 0, 0]); L(c.diario, 'campanhas.diario').forEach(l => { const i = dentro(l); if (i >= 0) dias[i] = m4(l) }); return { id: String(c.id), nome: c.nome, objetivo: c.objetivo || '', orcamento: num(c.orcamento_dia), medicao: ['atribuicao', 'janelas', 'origem'].map(k => typeof c.medicao?.[k] == 'string' ? c.medicao[k].trim() : ''), dias, conjuntos: L(c.conjuntos, 'campanhas.conjuntos').map(s => ({ id: String(s.id), nome: s.nome, publico: s.publico || '', aprendizado: !!s.aprendizado })) } });
+  const anuncios = L(d.anuncios, 'anuncios').map(a => { const dias = {}; L(a.diario, 'anuncios.diario').forEach(l => { const i = dentro(l); if (i >= 0) dias[i] = m4(l) }); return { id: String(a.id), nome: a.nome, nome_meta: a.nome_meta || '', formato: a.formato || 'Anúncio', imagem: a.imagem || '', texto: a.texto || '', titulo: a.titulo || '', previa: https(a.previa), video: a.video === true, campanha: String(a.campanha), conjunto: String(a.conjunto), dias } }).filter(a => campanhas.some(c => c.id == a.campanha));
   const [a, me, di] = d.lido_em.slice(0, 10).split('-'), hh = +d.lido_em.slice(11, 13);
   const B = { exemplo: !!d.exemplo, lido: d.lido_em, foto: `${di}/${me}/${a} às ${hh}h${d.lido_em.slice(14, 16)}`, horaFoto: d.lido_em.slice(0, 10) == d.periodo.ate ? hh || 1 : 24, inicio: d.periodo.desde, hoje: d.periodo.ate, n, nome: d.conta.nome, perfil: d.instagram?.perfil || '', faixas, lugares, conta: contaDia, idade, lug, hora, campanhas, anuncios,
     falta: [['horas', d.horas], ['idades', d.idades]].filter(z => !z[1]).map(z => z[0]),
@@ -96,6 +96,12 @@ const fotos = new Map();
 window.PAINEL = {
   foto: id => { if (!API) return Promise.resolve(id); if (!fotos.has(id)) fotos.set(id, pede('/v1/imagens/' + encodeURIComponent(id), { cru: true }).then(b => { if (!/^image\/(jpeg|png|webp|gif)$/.test(b.type)) throw 0; return URL.createObjectURL(b) }).catch(e => { fotos.delete(id); throw e })); return fotos.get(id) },
   leitura,
+  video: async id => { const r = API ? await pede(`/v1/video?conta=${encodeURIComponent(conta)}&anuncio=${encodeURIComponent(id)}`) : { tipo: 'video', endereco: new URL('fotos/exemplo.mp4', location.href).href }; if (!/^(video|previa)$/.test(r?.tipo) || (API && !https(r.endereco))) throw new Falha(200, 'fora_do_contrato', 'video'); return r },
+  /* últimas atualizações: quem mexeu na conta e o que mudou. Falha aqui não afeta o resto; item incompleto fica de fora */
+  atualizacoes: async () => {
+    const r = API ? await pede(`/v1/atualizacoes?conta=${encodeURIComponent(conta)}`) : window.EXEMPLO.atualizacoes(); if (r?.versao !== 1 || !Array.isArray(r.itens)) throw new Falha(200, 'fora_do_contrato', 'atualizacoes');
+    return { desde: /^\d{4}-\d\d-\d\d$/.test(r.desde) ? r.desde : '', itens: r.itens.filter(z => z?.titulo && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(z.em)).sort((x, y) => y.em.localeCompare(x.em)) };
+  },
   sair: async () => { try { await pede('/v1/sair', { corpo: {} }) } catch { } esquece(); location.reload() },
   trocar: () => { conta = null; guarda.por('conta'); location.reload() },
 };

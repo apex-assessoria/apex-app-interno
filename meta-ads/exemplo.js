@@ -45,8 +45,8 @@ function painel() {
   const somaD = L => diario.map(t => { const r = { data: t.data, gasto: 0, impressoes: 0, cliques: 0, conversas: 0 }; L.forEach(z => { const v = z.diario.find(w => w.data == t.data); if (v) for (const k in r) if (k != 'data') r[k] += v[k] }); r.gasto = cent(r.gasto); return r });
   const P = [[5, 'Pendentes em 10x sem juros até sábado', 'Post', 61, 4, 'pendente'], [8, 'Dona Célia e a sala que ela esperou dez anos', 'Reels', 412, 57, 'antes-e-depois'], [11, 'Como nascem os abajures da oficina', 'Reels', 298, 31, 'abajur'], [15, 'Arandela Lua com pronta entrega', 'Post', 74, 6, 'arandela'], [19, 'Quem acende a loja todo dia', 'Post', 233, 22, 'loja'], [23, 'Trio de globos em promoção', 'Carrossel', 88, 9, 'globos'], [28, 'Três erros de luz na cozinha', 'Reels', 187, 26, 'lampada'], [34, 'A entrega na casa do Renato', 'Post', 201, 18, 'pendente'], [41, 'Frete grátis na cidade', 'Post', 49, 3, 'loja'], [47, 'Antes e depois de um corredor escuro', 'Carrossel', 176, 14, 'antes-e-depois']];
   D = { versao: 2, exemplo: true, conta: { id: 'exemplo', nome: 'Casa Lume' }, lido_em: `${iso(agora)}T${p2(h)}:${p2(agora.getMinutes())}:00-03:00`, periodo: { desde: ymd(0), ate: ymd(N - 1) }, diario, horas, idades, posicionamentos,
-    campanhas: CAMP.map((c, x) => ({ id: c.id, nome: c.nome, objetivo: c.objetivo, orcamento_dia: c.orcamento_dia, diario: somaD(ads.filter(z => z.x == x)), conjuntos: c.conjuntos.map(({ ads: _, ...s }) => s) })),
-    anuncios: ads.map(({ c, s, a, diario }) => ({ id: a[0], nome: a[1], nome_meta: '', formato: a[2], imagem: a[3] && `fotos/${a[3]}.jpg`, texto: a[9], titulo: a[1], previa: null, campanha: c.id, conjunto: s.id, diario })),
+    campanhas: CAMP.map((c, x) => ({ id: c.id, nome: c.nome, objetivo: c.objetivo, orcamento_dia: c.orcamento_dia, medicao: { atribuicao: 'Conta a conversa que veio até 7 dias depois do clique.', janelas: `Nos últimos 7 dias, ${['41 de 44', '40 de 42'][x]} conversas vieram até 1 dia depois do clique.`, origem: 'As conversas são registradas pela própria Meta, no WhatsApp.' }, diario: somaD(ads.filter(z => z.x == x)), conjuntos: c.conjuntos.map(({ ads: _, ...s }) => s) })),
+    anuncios: ads.map(({ c, s, a, diario }) => ({ id: a[0], nome: a[1], nome_meta: '', formato: a[2], imagem: a[3] && `fotos/${a[3]}.jpg`, texto: a[9], titulo: a[1], previa: null, video: a[2] == 'Reels', campanha: c.id, conjunto: s.id, diario })),
     instagram: { perfil: '@casalume.exemplo', seguidores: 4280, ultimos_28_dias: { alcance: 18640, visualizacoes: 41200, contas_engajadas: 1385 }, publicacoes: P.map((p, i) => ({ id: 'p' + i, data: ymd(N - 1 - p[0]) + 'T18:30', titulo: p[1], formato: p[2], curtidas: p[3], comentarios: p[4], alcance: Math.round((p[3] + p[4]) * (9 + i % 4)), visualizacoes: Math.round((p[3] + p[4]) * (13 + i % 5)), salvamentos: Math.round(p[3] * .11), compartilhamentos: Math.round(p[3] * .07), link: null, imagem: `fotos/${p[5]}.jpg` })) } };
   return D;
 }
@@ -55,5 +55,15 @@ async function leitura(desde, ate, comparar) {
   const l = window.EXEMPLO_LEITURAS[desde + '|' + ate]; if (!l) return { versao: 1, desde, ate, alcance: null, prioridades: null, avisos: null, vereditos: null, saldo: null, instagram: null, detalhes: {} };
   return { versao: 1, desde, ate, ...l, alcance: { ...l.alcance, ...(!comparar && { anterior: null }) } };
 }
-return { painel, leitura };
+/* últimas atualizações: [dias atrás, hora, quem, tipo, título, campanha, conjunto ou anúncio, antes, depois, abre] */
+const ATU = [
+  [0, '10:12', 'Ana', 'verba', 'Aumentou a verba por dia', 'c2', null, 'R$ 35', 'R$ 40'],
+  [1, '16:40', 'Bruno', 'editou', 'Trocou o texto do anúncio', 'c1', 'Luz boa muda a mesa', null, null, { anuncio: 'a1' }],
+  [1, '09:05', 'Ana', 'pausou', 'Pausou 2 anúncios', 'c1'],
+  [3, '15:20', 'Bruno', 'publico', 'Ajustou a idade do público', 'c1', 'Semelhantes a clientes', '25 a 65 anos', '30 a 65 anos'],
+  [7, '14:30', 'Ana', 'ativou', 'Ligou de novo as 2 campanhas'],
+  [11, '11:18', 'Bruno', 'criou', 'Criou 3 anúncios', 'c2'],
+  [11, '10:02', 'Ana', 'verba', 'Aumentou a verba por dia', 'c1', null, 'R$ 50', 'R$ 60']];
+const atualizacoes = () => ({ versao: 1, lido_em: D.lido_em, desde: ymd(N - 31), itens: ATU.map(([d, h, quem, tipo, titulo, c, onde, antes, depois, abre]) => ({ em: ymd(N - 1 - d) + 'T' + h, origem: 'pessoa', quem, tipo, titulo, campanha: CAMP.find(z => z.id == c)?.nome ?? null, onde, antes, depois, abre: abre || (c && { campanha: c }) })) });
+return { painel, leitura, atualizacoes };
 })();
