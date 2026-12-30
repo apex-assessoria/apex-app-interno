@@ -19,6 +19,7 @@ index.html          a raiz — página mínima da marca, sem link nenhum
 relatoriozeus/      o relatório de um cliente, uma pasta por cliente
 oferta/             ferramenta interna: mapa de oferta, margem e score
 oferta/<nome>/      a mesma tela, já preenchida com uma oferta
+painel-meta-ads-v2/ painel de anúncios da Meta, versão 2, com dados de exemplo
 referencia/         o site institucional clonado, NÃO publicado
 vercel.json         cleanUrls, trailingSlash e redirecionamentos
 .vercelignore       o que não vai para o ar
@@ -104,6 +105,29 @@ Ofertas publicadas:
 oferta/midia-indoor/     mídia indoor com IA: o cliente manda a foto e recebe os vídeos
                          (o endereço antigo /oferta/tv-restaurante/ redireciona)
 ```
+
+## `painel-meta-ads-v2/` — painel de anúncios, versão 2
+
+Evolução do painel do PR 6 (`painel-meta-ads/`), que continua separado para comparação. Traz o que
+fazer agora, calendário livre, fotos dos anúncios e a tela do Instagram. **Nathan aprova o layout
+antes do merge, porque o merge publica.** Mesmas regras da página de cliente: `noindex` e fora do
+`index.html` da raiz. Os únicos links de saída abrem a publicação no Instagram e a prévia do anúncio.
+
+```
+index.html          a estrutura e o endereço da API (vazio = empresa fictícia)
+dados.js            entrada da cliente, leitura da API, conferência do formato e erros
+exemplo.js          empresa fictícia, no mesmo formato da API
+contas.js           soma os números por período; alcance nunca é somado
+painel.js           as telas
+fotos/              fotos fictícias, no lugar das que a API entrega
+CONTRATO-API.md     o que a API precisa cumprir; não é publicado
+```
+
+**Decisão de 29/12/2026: o token e a leitura da Meta ficam em servidor próprio, fora da Vercel.** Aqui e na
+Vercel não entra token, segredo nem número de conta. A tela só chama a API e mostra o resultado.
+Como a página é pública, a API exige a sessão de cada pessoa e confere quais contas ela pode ver.
+
+O navegador guarda o tema e, com a API ligada, a sessão, que some ao fechar a aba.
 
 ## O que este projeto não tem, de propósito
 

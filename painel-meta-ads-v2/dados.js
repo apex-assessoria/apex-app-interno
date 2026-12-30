@@ -1,0 +1,107 @@
+/* DADOS: busca na API, confere o contrato (CONTRATO-API.md) e entrega às telas.
+   Endereço vazio no index.html = empresa fictícia de exemplo.js.
+   Com endereço, nunca mistura: ou mostra o que a API devolveu, ou pede a entrada, ou mostra o erro. */
+(() => {
+const API = (document.querySelector('meta[name="api-painel"]')?.content || '').trim().replace(/\/+$/, '');
+const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const DIA = 864e5, num = v => Number.isFinite(+v) ? +v : 0, https = u => /^https:\/\//i.test(u || '') ? u : '';
+const guarda = { ler: k => { try { return sessionStorage.getItem('painel-' + k) } catch { return null } }, por: (k, v) => { try { v == null ? sessionStorage.removeItem('painel-' + k) : sessionStorage.setItem('painel-' + k, v) } catch { } } };
+let token = guarda.ler('sessao'), conta = guarda.ler('conta');
+
+class Falha extends Error { constructor(status, codigo, msg) { super(msg || codigo); this.status = status; this.codigo = codigo } }
+async function pede(rota, { corpo, cru } = {}) {
+  let r;
+  try {
+    r = await fetch(API + rota, { method: corpo ? 'POST' : 'GET', headers: { ...(token && { Authorization: 'Bearer ' + token }), ...(corpo && { 'Content-Type': 'application/json' }) }, body: corpo && JSON.stringify(corpo), credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(45000) });
+  } catch { throw new Falha(0, 'sem_conexao') }
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Falha(r.status, j?.erro?.codigo || 'erro', j?.erro?.mensagem) }
+  if (cru) return r.blob();
+  if (r.status == 204) return null;
+  return r.json().catch(() => { throw new Falha(r.status, 'fora_do_contrato', 'a resposta não é JSON') });
+}
+
+/* contrato -> tabelas por dia que contas.js usa */
+function monta(d) {
+  const erra = c => { throw new Falha(200, 'fora_do_contrato', c) }, L = (v, c) => Array.isArray(v) ? v : erra(c);
+  if (d?.versao !== 1) erra('versao');
+  if (!d.conta?.nome) erra('conta.nome');
+  const re = /^\d{4}-\d\d-\d\d$/; if (!re.test(d.periodo?.desde) || !re.test(d.periodo?.ate)) erra('periodo');
+  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(d.lido_em)) erra('lido_em');
+  const t = s => Date.parse(s + 'T00:00:00Z'), ini = t(d.periodo.desde), n = Math.round((t(d.periodo.ate) - ini) / DIA) + 1; if (!(n > 0 && n < 400)) erra('periodo');
+  const ix = s => Math.round((t(s) - ini) / DIA), dentro = l => { const i = ix(l.data); return i >= 0 && i < n ? i : -1 }, vazio = f => Array.from({ length: n }, f);
+  const m4 = l => [num(l.gasto), num(l.impressoes), num(l.cliques), num(l.conversas)];
+  const contaDia = vazio(() => [0, 0, 0, 0, null]);
+  L(d.diario, 'diario').forEach(l => { const i = dentro(l); if (i >= 0) contaDia[i] = [...m4(l), l.alcance ?? null] });
+  const faixas = ['18-24', '25-34', '35-44', '45-54', '55-64', '65+'], idade = vazio(() => Array.from({ length: 13 }, () => [0, 0]));
+  (d.idades || []).forEach(l => { const i = dentro(l); if (i < 0) return; const f = faixas.indexOf(l.faixa), g = { f: 0, m: 1 }[l.genero], z = idade[i][f < 0 || g == null ? 12 : f * 2 + g]; z[0] += num(l.conversas); z[1] += num(l.gasto) });
+  const lugares = [...new Set((d.posicionamentos || []).map(l => l.nome))], lug = vazio(() => lugares.map(() => [0, 0]));
+  (d.posicionamentos || []).forEach(l => { const i = dentro(l); if (i < 0) return; const z = lug[i][lugares.indexOf(l.nome)]; z[0] += num(l.conversas); z[1] += num(l.gasto) });
+  const hora = vazio(() => Array.from({ length: 24 }, () => [0, 0, 0]));
+  (d.horas || []).forEach(l => { const i = dentro(l); if (i >= 0 && l.hora >= 0 && l.hora < 24) hora[i][l.hora] = [num(l.gasto), num(l.cliques), num(l.conversas)] });
+  const campanhas = L(d.campanhas, 'campanhas').map(c => { const dias = vazio(() => [0, 0, 0, 0]); L(c.diario, 'campanhas.diario').forEach(l => { const i = dentro(l); if (i >= 0) dias[i] = m4(l) }); return { id: String(c.id), nome: c.nome, objetivo: c.objetivo || '', orcamento: num(c.orcamento_dia), dias, alc: {}, conjuntos: L(c.conjuntos, 'campanhas.conjuntos').map(s => ({ id: String(s.id), nome: s.nome, publico: s.publico || '', aprendizado: !!s.aprendizado, alc: {} })) } });
+  const anuncios = L(d.anuncios, 'anuncios').map(a => { const dias = {}; L(a.diario, 'anuncios.diario').forEach(l => { const i = dentro(l); if (i >= 0) dias[i] = m4(l) }); return { id: String(a.id), nome: a.nome, nome_meta: a.nome_meta || '', formato: a.formato || 'Anúncio', imagem: a.imagem || '', texto: a.texto || '', titulo: a.titulo || '', previa: https(a.previa), campanha: String(a.campanha), conjunto: String(a.conjunto), dias, alc: {} } }).filter(a => campanhas.some(c => c.id == a.campanha));
+  const [a, me, di] = d.lido_em.slice(0, 10).split('-'), hh = +d.lido_em.slice(11, 13);
+  const B = { exemplo: !!d.exemplo, foto: `${di}/${me}/${a} às ${hh}h${d.lido_em.slice(14, 16)}`, horaFoto: d.lido_em.slice(0, 10) == d.periodo.ate ? hh || 1 : 24, inicio: d.periodo.desde, hoje: d.periodo.ate, n, nome: d.conta.nome, perfil: d.instagram?.perfil || '', faixas, lugares, conta: contaDia, idade, lug, hora, campanhas, anuncios, alc: {},
+    falta: [['horas', d.horas], ['idades', d.idades]].filter(z => !z[1]).map(z => z[0]),
+    saldo: d.saldo?.valor ?? NaN, depositos: d.saldo?.depositos || [], imposto: num(d.saldo?.imposto),
+    ig: (d.instagram?.publicacoes || []).map(p => ({ data: String(p.data).replace('T', ' ').slice(0, 16), t: p.titulo || 'Publicação sem legenda', f: p.formato || 'Post', c: num(p.curtidas), m: num(p.comentarios), u: https(p.link), img: p.imagem || '', k: p.formato == 'Story' ? 'story' : p.tema == 'oferta' ? 'oferta' : p.tema == 'pessoas' ? 'gente' : 'outros' })).sort((x, y) => y.data.localeCompare(x.data)) };
+  (d.alcances || []).forEach(z => juntaAlc(B, z)); return B;
+}
+/* alcance vem pronto por período, em cada nível: nunca se soma */
+function juntaAlc(B, z) {
+  const k = z.desde + '|' + z.ate; if (z.conta != null) B.alc[k] = z.conta;
+  const por = (l, o) => l.forEach(x => { if (o?.[x.id] != null) x.alc[k] = o[x.id] });
+  por(B.campanhas, z.campanhas); por(B.campanhas.flatMap(c => c.conjuntos), z.conjuntos); por(B.anuncios, z.anuncios);
+}
+window.juntaAlc = juntaAlc;
+
+/* fotos: a API exige a sessão, então a imagem é baixada com ela e vira um endereço local */
+const fotos = new Map();
+window.PAINEL = {
+  foto: id => { if (!API) return Promise.resolve(id); if (!fotos.has(id)) fotos.set(id, pede('/v1/imagens/' + encodeURIComponent(id), { cru: true }).then(b => { if (!/^image\/(jpeg|png|webp|gif)$/.test(b.type)) throw 0; return URL.createObjectURL(b) })); return fotos.get(id) },
+  alcance: (desde, ate) => API ? pede(`/v1/alcance?conta=${encodeURIComponent(conta)}&desde=${desde}&ate=${ate}`) : window.EXEMPLO.alcance(desde, ate),
+  sair: async () => { try { await pede('/v1/sair', { corpo: {} }) } catch { } esquece(); location.reload() },
+  trocar: () => { conta = null; guarda.por('conta'); location.reload() },
+};
+const esquece = () => { token = conta = null; guarda.por('sessao'); guarda.por('conta') };
+
+/* telas de entrada e de erro */
+const app = document.querySelector('.app'), pe = $('pe');
+function porta(h) { app.hidden = pe.hidden = true; let p = $('porta'); if (!p) { p = document.createElement('main'); p.id = 'porta'; p.className = 'porta'; document.body.prepend(p) } p.innerHTML = h; p.querySelector('input,button')?.focus(); return p }
+const abre = () => { $('porta')?.remove(); app.hidden = pe.hidden = false };
+const frase = e => ({ codigo_invalido: 'Código incorreto ou vencido. Confira ou peça outro.', muitas_tentativas: 'Muitas tentativas. Espere alguns minutos e tente de novo.', sem_conexao: 'Não conseguimos falar com o servidor. Confira sua internet e tente de novo.' })[e.codigo] || 'Não deu certo agora. Tente de novo em instantes.';
+function entrada(aviso = '') {
+  const p = porta(`<form><h1>Veja seus anúncios</h1><p>Informe o e-mail cadastrado na Apex. Enviamos um código para você entrar.</p><label>E-mail<input type="email" name="email" autocomplete="email" required></label><button class="bt ok">Receber código</button><p class="er" role="alert">${E(aviso)}</p></form>`), f = p.querySelector('form');
+  f.onsubmit = async ev => { ev.preventDefault(); const email = f.email.value.trim(), b = f.querySelector('button'); b.disabled = true; try { await pede('/v1/entrar', { corpo: { email } }); codigo(email) } catch (e) { b.disabled = false; f.querySelector('.er').textContent = frase(e) } };
+}
+function codigo(email) {
+  const p = porta(`<form><h1>Digite o código</h1><p>Se ${E(email)} estiver cadastrado, um código de 6 números chega em instantes.</p><label>Código<input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="bt ok">Entrar</button><button class="bt" type="button">Usar outro e-mail</button><p class="er" role="alert"></p></form>`), f = p.querySelector('form'), [b, volta] = f.querySelectorAll('button');
+  volta.onclick = () => entrada();
+  f.onsubmit = async ev => { ev.preventDefault(); b.disabled = true; try { const r = await pede('/v1/entrar/confirmar', { corpo: { email, codigo: f.codigo.value } }); if (!r?.token) throw new Falha(200, 'fora_do_contrato'); token = r.token; guarda.por('sessao', token); inicia() } catch (e) { b.disabled = false; f.querySelector('.er').textContent = frase(e) } };
+}
+const erro = (t, p) => { porta(`<div role="alert"><h1>${t}</h1><p>${p}</p><button class="bt ok" id="deNovo">Tentar de novo</button>${token ? '<button class="bt" id="sai">Sair</button>' : ''}</div>`); $('deNovo').onclick = () => location.reload(); if ($('sai')) $('sai').onclick = PAINEL.sair };
+function escolhe(l) { const p = porta(`<div><h1>Qual conta você quer ver?</h1><div class="contas">${l.map((c, i) => `<button class="bt" data-i="${i}">${E(c.nome)}</button>`).join('')}</div></div>`); p.onclick = e => { const b = e.target.closest('[data-i]'); if (b) { conta = String(l[b.dataset.i].id); guarda.por('conta', conta); inicia() } } }
+
+const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s) });
+async function mostra(d, varias) {
+  window.BASE = monta(d); abre(); await script('contas.js'); await script('painel.js');
+  if (API) { const s = document.createElement('div'); s.className = 'ses'; s.innerHTML = (varias ? '<button data-ses="trocar">Trocar de conta</button>' : '') + '<button data-ses="sair">Sair</button>'; document.querySelector('.lado footer').before(s); const m = s.cloneNode(true); m.className = 'ses so-cel'; $('nota').after(m) }
+}
+async function inicia() {
+  if (!API) { await script('exemplo.js'); return mostra(window.EXEMPLO.painel()) }
+  if (!token) return entrada();
+  porta('<div><h1>Buscando suas campanhas</h1><p>Leva alguns segundos.</p></div>');
+  try {
+    const l = (await pede('/v1/contas'))?.contas || [];
+    if (!l.length) return erro('Nenhuma conta liberada', 'Seu acesso ainda não tem uma conta de anúncios. Fale com a Apex.');
+    if (!l.some(c => String(c.id) == conta)) { if (l.length > 1) return escolhe(l); conta = String(l[0].id); guarda.por('conta', conta) }
+    await mostra(await pede('/v1/painel?conta=' + encodeURIComponent(conta)), l.length > 1);
+  } catch (e) {
+    if (e.status == 401) { esquece(); return entrada('Sua sessão terminou. Entre de novo.') }
+    if (e.status == 403) { conta = null; guarda.por('conta'); return erro('Conta não liberada', 'Seu acesso não inclui esta conta. Fale com a Apex.') }
+    if (e.codigo == 'fora_do_contrato') { console.error('Contrato da API:', e.message); return erro('Os dados vieram incompletos', 'A leitura chegou em um formato que o painel não reconhece. Nada foi mostrado para não passar número errado.') }
+    erro('Não conseguimos ler seus anúncios agora', e.status == 502 ? 'A Meta não respondeu. Seus anúncios continuam rodando normalmente.' : frase(e));
+  }
+}
+inicia();
+})();
