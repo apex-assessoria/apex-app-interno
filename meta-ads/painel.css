@@ -278,3 +278,4 @@ dialog::backdrop{background:#000a}
 @media(max-width:1180px){.atus{grid-template-columns:1fr 1fr}}@media(max-width:620px){.atus{grid-template-columns:minmax(0,1fr)}}
 .atu .cam{display:flex;gap:6px;color:var(--tinta)}.cam svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--traco)}
 .medi{border-top:1px solid var(--linha);padding:18px 24px 22px;display:grid;gap:8px}.medi h3{font-size:17px}.medi p{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}.medi small{font-size:14px;line-height:1.5;color:var(--cinza)}
+.capi>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}.capi h2{font-size:20px}.capi b{font-size:15px;border:1.5px solid var(--cinza);border-radius:99px;padding:3px 14px}.capi b.b{border-color:var(--bom);color:var(--bom)}.capi p{font-size:15px;line-height:1.45;color:var(--cinza);max-width:75ch}

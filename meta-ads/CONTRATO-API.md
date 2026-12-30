@@ -74,7 +74,7 @@ divide, então os números mudam na hora quando o período muda.
 ```jsonc
 {
   "versao": 2,
-  "conta": { "id": "k1", "nome": "Empresa Exemplo" },
+  "conta": { "id": "k1", "nome": "Empresa Exemplo", "capi": "tem|nao_tem|nao_lido" },
   "lido_em": "2026-01-31T15:40:00-03:00",      // hora local da conta
   "periodo": { "desde": "2025-12-02", "ate": "2026-01-31" },
   "diario": [ { "data": "2026-01-30", "gasto": 98.4, "impressoes": 5210, "cliques": 88, "conversas": 11, "alcance": 4570 } ],
@@ -100,6 +100,8 @@ divide, então os números mudam na hora quando o período muda.
 
 - No Instagram, seguidores, os 28 dias, alcance, visualizações, salvamentos e compartilhamentos são opcionais. Com `null`, a tela os esconde.
 - Dinheiro é número em reais, com ponto decimal. Dia sem entrega pode faltar em `diario`.
+- `conta.capi` é opcional e diz se a conta usa a API de Conversões. `nao_tem` só quando a leitura funcionou e não achou.
+  Falha, falta de permissão ou leitura parcial é `nao_lido`, e a tela escreve "Não foi possível verificar".
 - `campanhas[].medicao` é opcional: `{"atribuicao":"...","janelas":"...","origem":"..."}`. São frases prontas sobre como a Meta
   conta o resultado, e `janelas` é sempre dos últimos 7 dias fechados. O que não foi lido vai como `null`, e a tela esconde a linha.
   Pixel ou API de Conversões ligados na conta não provam a origem do resultado.
