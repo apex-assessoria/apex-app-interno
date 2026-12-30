@@ -156,6 +156,7 @@ Os links de imagem da Meta vencem. O servidor baixa cada foto, guarda uma cópia
 ### Últimas atualizações: `GET /v1/atualizacoes`
 
 A tela pede uma vez, depois de abrir. Com erro, 404, lista vazia ou formato errado, o bloco não aparece e o resto não muda.
+O bloco fica no fim de Campanhas. Na Visão geral, só aparece se houver mudança nos últimos 7 dias.
 
 ```jsonc
 { "versao": 1, "lido_em": "...", "desde": "2025-12-31",       // desde: primeiro dia que a leitura cobre
