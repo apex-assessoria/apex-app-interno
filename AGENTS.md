@@ -11,13 +11,14 @@ troca de mão.
 ## O que é
 
 Página do subdomínio `app` da Apex. **HTML estático**, sem build, sem framework,
-sem dependência.
+sem dependência. A exceção é o `middleware.js`, que só repassa pedidos.
 
 ```
 index.html          a raiz — entrada única: login e as soluções liberadas para a pessoa
 entrada/            o código e o estilo da entrada única
 crm/                o CRM, um sistema de fora aberto em um quadro
 404.html            a página de erro, mesma cara
+middleware.js       repassa a entrada com login e senha para o painel, que mora em outro servidor
 relatoriozeus/      o relatório de um cliente, uma pasta por cliente
 oferta/             ferramenta interna: mapa de oferta, margem e score
 oferta/<nome>/      a mesma tela, já preenchida com uma oferta
@@ -161,13 +162,23 @@ A lista de clientes, as chaves e o que está liberado ficam só na API, que conf
 não entra aqui**, nem no exemplo. O link de conta e a entrada aberta do painel continuam iguais, e não abrem o CRM, porque
 ele guarda nome e telefone de pessoas. O endereço da sessão do CRM vale uma vez, por um minuto: cada abertura pede outro.
 
+### Entrada com login e senha
+
+A tela inicial tem também **Entrar com senha**, que leva a `/entrar/`. O `middleware.js` repassa ao painel, em outro servidor, só
+essa entrada, os links públicos dele e as telas de quem entrou com senha. Quem entra por link continua igual, inclusive no `/crm/`.
+Com a sessão de senha aberta, a raiz e o `/crm/` são os do painel; `meta-ads/`, `oferta/` e `relatoriozeus/` saem sempre daqui.
+
+O endereço do servidor fica na variável `ORIGEM_DO_PAINEL` do projeto na Vercel, **nunca neste repositório, que é público**. Sem ela, o
+arquivo não faz nada. `CHAVE_DA_ENTRADA` é opcional e também mora só lá. Não use como apelido de cliente: `entrar`, `sair`, `links`,
+`reservar`, `q`, `v`, `f`, `r`, `novo-cadastro`.
+
 Páginas que não são solução (`oferta/`, `relatoriozeus/`) continuam fora da raiz, abertas só por quem tem o endereço.
 
 Para ver o layout sem entrar: `/?exemplo`, com botões para alternar entre clientes fictícios.
 
 ## O que este projeto não tem, de propósito
 
-Não há servidor, banco de dados nem etapa de build. **Nenhuma página grava dado
+Além do repasse do `middleware.js`, não há servidor, banco de dados nem etapa de build. **Nenhuma página grava dado
 nenhum.** Se algo pedir formulário que persiste, é projeto novo, não é esta
 página — e a decisão de onde ele mora vem antes do código.
 

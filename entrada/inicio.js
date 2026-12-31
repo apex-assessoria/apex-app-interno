@@ -21,8 +21,10 @@ function envia(acao) {
   f.onsubmit = async ev => { ev.preventDefault(); b.disabled = true; er.textContent = ''; try { await acao(f) } catch (e) { b.disabled = false; er.textContent = frase(e) } };
 }
 const recado = (t, p) => { C.innerHTML = `<div class="porta"><div role="alert">${LOGO}<h1>${t}</h1><p>${p}</p></div></div>` };
+/* quem tem login e senha entra por /entrar/, que o middleware.js entrega; quem entra por link não muda */
+const comSenha = () => C.querySelector('.porta>div,.porta>form').insertAdjacentHTML('beforeend', '<a class="bt" href="/entrar/">Entrar com senha</a>');
 function login(aviso = '') {
-  if (!ENTRA_POR_EMAIL) return recado(aviso ? 'Sua sessão terminou' : 'Abra pelo seu link', 'Toque de novo no link que você recebeu para entrar.');
+  if (!ENTRA_POR_EMAIL) { recado(aviso ? 'Sua sessão terminou' : 'Abra pelo seu link', 'Toque de novo no link que você recebeu para entrar.'); return comSenha() }
   porta(`<form>${LOGO}<h1>Entre na sua conta</h1><p>Informe o e-mail cadastrado na Apex. Enviamos um código para você entrar.</p><label>E-mail<input type="email" name="email" autocomplete="email" maxlength="200" required></label><button class="bt ok">Receber código</button><p class="er" role="alert">${E(aviso)}</p></form>`);
   envia(async f => { const email = f.email.value.trim(); await pede('/app/v1/entrar', { corpo: { email } }); codigo(email) });
 }
