@@ -14,14 +14,27 @@
 <link rel="stylesheet" href="/entrada/entrada.css">
 </head>
 <body>
-<header class="topo">
-  <a class="bt" id="inicio" href="/">Início</a><b>CRM</b>
-  <button class="bt" id="aba" hidden><span class="maior">Abrir em outra</span><span class="menor">Outra</span>&nbsp;aba</button>
-  <button class="bt" id="recarrega" hidden>Recarregar</button>
-  <button class="bt" id="sai" hidden>Sair</button>
-</header>
-<main id="corpo"></main>
+<!-- mesma lateral do painel de anúncios; os itens saem do que a API liberou -->
+<div class="app sis">
+  <aside class="lado">
+    <div class="marca"><span id="ini"></span><span><b id="nome"></b></span></div>
+    <nav id="nav" aria-label="Soluções"></nav>
+    <div class="fim"><button class="bt" data-sai>Sair</button></div>
+    <footer>Por APEX Assessoria</footer>
+  </aside>
+  <div class="area">
+    <header class="topo">
+      <b id="titulo">CRM</b>
+      <button class="bt" id="aba" hidden><span class="maior">Abrir em outra</span><span class="menor">Outra</span>&nbsp;aba</button>
+      <button class="bt" id="recarrega" hidden>Recarregar</button>
+      <button class="bt so-cel" data-sai>Sair</button>
+    </header>
+    <section id="passos" class="passos" hidden></section>
+    <main id="corpo"></main>
+  </div>
+</div>
+<nav class="pe" id="pe" aria-label="Soluções"></nav>
 <script src="/entrada/sessao.js"></script>
-<script src="crm.js"></script>
+<script src="/crm/crm.js"></script>
 </body>
 </html>

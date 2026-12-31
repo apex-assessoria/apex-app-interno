@@ -3,7 +3,9 @@
   "trailingSlash": true,
   "rewrites": [
     { "source": "/:cliente([a-z0-9-]+)", "destination": "/" },
-    { "source": "/:cliente([a-z0-9-]+)/", "destination": "/" }
+    { "source": "/:cliente([a-z0-9-]+)/", "destination": "/" },
+    { "source": "/:cliente([a-z0-9-]+)/conectar", "destination": "/" },
+    { "source": "/:cliente([a-z0-9-]+)/conectar/", "destination": "/" }
   ],
   "redirects": [
     {
