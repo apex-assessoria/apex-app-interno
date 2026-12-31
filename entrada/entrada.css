@@ -1,0 +1,26 @@
+/* Entrada única e CRM: só o que o painel de anúncios não tem. Cores, fontes e botões vêm de /meta-ads/painel.css */
+body{min-height:100dvh;display:flex;flex-direction:column}
+#corpo{flex:1;display:flex;flex-direction:column}
+#corpo>.porta{flex:1;min-height:0}.porta .er:empty{display:none}
+.logo{height:26px;width:auto;justify-self:start}[data-tema=claro] .logo{background:#141412;border-radius:8px;padding:5px;height:36px}
+/* início */
+.casa{width:min(1000px,100%);margin:0 auto;padding:clamp(20px,4vw,48px) var(--g) 48px}
+.casa>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(28px,5vw,56px)}
+.casa .oi{color:var(--cinza);font-size:17px;margin:8px 0 0}
+.casa section{margin-top:32px}.casa section h2{margin-bottom:14px}
+.sols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.sol{background:var(--placa);border:1px solid var(--linha);border-radius:var(--r);padding:24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;text-align:left;transition:border-color .2s,transform .2s}
+.sol:hover{border-color:var(--traco);transform:translateY(-3px)}
+.sol>span{grid-row:1/3;width:52px;height:52px;border-radius:15px;background:var(--ouro);color:#141412;display:grid;place-items:center}.sol svg.i{width:26px;height:26px}
+.sol b{font:800 21px/1.2 "Red Hat Display",sans-serif}.sol small{color:var(--cinza);font-size:15px}
+.ver{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--lado);border-bottom:1px solid var(--linha);padding:8px var(--g);font-size:14px}.ver .bt{min-height:44px;font-size:14px;padding:0 14px}
+/* CRM: a lateral é a do painel; aqui, só a área da direita */
+.sis{flex:1}.sis .lado nav a{font-size:15px;white-space:nowrap}.sis .area{display:flex;flex-direction:column;min-height:100dvh}.sis .fim{margin-top:auto;padding:14px 8px 0;display:grid;gap:8px}.sis .fim .bt{justify-content:center}
+.topo{display:none;align-items:center;gap:8px;min-height:57px;padding:6px 14px;border-bottom:1px solid var(--linha)}
+.topo b{font:800 19px/1.15 "Red Hat Display",sans-serif;margin-right:auto}.topo .bt{white-space:nowrap;gap:0}
+.passos{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding:16px var(--g);border-bottom:1px solid var(--linha)}.passos .ok{background:var(--ouro);color:#141412;white-space:nowrap}.passos ol{flex:1 1 620px;list-style:none;counter-reset:p;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px}
+.passos li{counter-increment:p;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.4}
+.passos li::before{content:counter(p);width:34px;height:34px;border-radius:50%;background:var(--ouro);color:#141412;display:grid;place-items:center;font:800 17px "Red Hat Display",sans-serif}
+#corpo iframe{flex:1;width:100%;min-height:420px;border:0;display:block;background:var(--fundo)}
+@media(max-width:900px){.passos ol{flex-basis:100%}.sis .area{padding-bottom:calc(65px + env(safe-area-inset-bottom,0px))}.topo{display:flex}.passos ol{grid-template-columns:minmax(0,1fr)}#corpo iframe{min-height:0}}
+@media(max-width:480px){.topo .bt{padding:0 12px;font-size:14px}}

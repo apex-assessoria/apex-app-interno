@@ -1,33 +1,23 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="escuro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>APEX Assessoria</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#070605">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#070605;--fg:#F3EEE2;--mute:#A39C8B;--gold:#FCBE09;
-  --display:"Archivo","Arial Black",system-ui,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:flex;align-items:center;justify-content:center;
-  background:var(--ink);color:var(--fg);font-family:var(--display);
-  padding:40px max(20px,env(safe-area-inset-left,0px));text-align:center;
-  -webkit-font-smoothing:antialiased}
-.mark{font-weight:900;letter-spacing:.14em;font-size:22px;color:var(--gold);margin:0 0 14px}
-.mark span{color:var(--fg)}
-p{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.18em;
-  text-transform:uppercase;color:var(--mute)}
-</style>
+<meta name="theme-color" content="#0e0e0c">
+<!-- Endereço da API, sem barra no fim. Só o endereço: chave, senha ou nome de cliente nunca entram aqui, porque a página é pública. -->
+<meta name="api" content="https://api.educlead.com.br">
+<link rel="icon" href="/assets/icon-apex.png" sizes="512x512">
+<link rel="apple-touch-icon" href="/assets/icon-apex.png">
+<!-- mesmo visual do painel de anúncios; entrada.css só acrescenta o que falta -->
+<link rel="stylesheet" href="/meta-ads/fontes.css">
+<link rel="stylesheet" href="/meta-ads/painel.css">
+<link rel="stylesheet" href="/entrada/entrada.css">
 </head>
 <body>
-  <div>
-    <p class="mark">APEX<span>&nbsp;Assessoria</span></p>
-    <p>Área restrita</p>
-  </div>
+<main id="corpo"></main>
+<script src="/entrada/sessao.js"></script>
+<script src="/entrada/inicio.js"></script>
 </body>
 </html>

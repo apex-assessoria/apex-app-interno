@@ -14,7 +14,9 @@ Página do subdomínio `app` da Apex. **HTML estático**, sem build, sem framewo
 sem dependência.
 
 ```
-index.html          a raiz — página mínima da marca, sem link nenhum
+index.html          a raiz — entrada única: login e as soluções liberadas para a pessoa
+entrada/            o código e o estilo da entrada única
+crm/                o CRM, um sistema de fora aberto em um quadro
 404.html            a página de erro, mesma cara
 relatoriozeus/      o relatório de um cliente, uma pasta por cliente
 oferta/             ferramenta interna: mapa de oferta, margem e score
@@ -135,6 +137,33 @@ O navegador guarda o tema e, com a API ligada, o acesso do link e a sessão, que
 
 Para avaliar o layout com dados fictícios, mesmo com a API ligada, abra `/meta-ads/?exemplo`.
 A cliente entra por um link individual (`#k=`) ou, enquanto a API permitir, direto pelo endereço (entrada aberta, ligada e desligada só no servidor). **Link de cliente nunca entra em commit, PR ou comentário.**
+
+## Entrada única e `crm/`
+
+**Decisão de 31/12/2026: o app é a entrada única, e cada cliente vê só as soluções liberadas para ele.** A pessoa entra
+na raiz e escolhe o que abrir. Por enquanto entra por um link só dela (`/#k=`), de prazo curto; o código por e-mail está
+pronto e desligado (`ENTRA_POR_EMAIL`, em `entrada/inicio.js`). **Link nunca entra em commit, PR ou comentário.**
+
+```
+entrada/sessao.js   o login e a conversa com a API; também usado pelo CRM
+entrada/inicio.js   as telas da raiz e a lista SOLUCOES, com um cartão por solução
+crm/exemplo.html    desenho do CRM com pessoas fictícias, só para o ?exemplo
+crm/crm.js          a lateral, igual à do painel, e o CRM no quadro; também a tela Conectar WhatsApp, só para gestor
+```
+
+**Cada cliente tem o próprio endereço, `/<apelido>`**, com o apelido do cadastro na API. O `vercel.json` entrega a raiz para
+qualquer apelido, e pasta que existe sempre ganha. Por isso não use como apelido o nome de uma pasta daqui (`crm`, `meta-ads`,
+`oferta`, `entrada`, `assets`, `referencia`, `relatoriozeus`). O endereço não dá acesso nem diz se o cliente existe: sem o link da
+pessoa, aparece só a entrada. Se houver uma solução só, ela abre direto.
+`/<apelido>/conectar` abre a Configuração do CRM, com os passos para ler o código QR do WhatsApp.
+
+A lista de clientes, as chaves e o que está liberado ficam só na API, que confere tudo em cada rota. **Nome de cliente real
+não entra aqui**, nem no exemplo. O link de conta e a entrada aberta do painel continuam iguais, e não abrem o CRM, porque
+ele guarda nome e telefone de pessoas. O endereço da sessão do CRM vale uma vez, por um minuto: cada abertura pede outro.
+
+Páginas que não são solução (`oferta/`, `relatoriozeus/`) continuam fora da raiz, abertas só por quem tem o endereço.
+
+Para ver o layout sem entrar: `/?exemplo`, com botões para alternar entre clientes fictícios.
 
 ## O que este projeto não tem, de propósito
 
