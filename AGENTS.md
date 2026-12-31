@@ -141,7 +141,8 @@ A cliente entra por um link individual (`#k=`) ou, enquanto a API permitir, dire
 ## Entrada única e `crm/`
 
 **Decisão de 31/12/2026: o app é a entrada única, e cada cliente vê só as soluções liberadas para ele.** A pessoa entra
-na raiz com um código enviado por e-mail e escolhe o que abrir.
+na raiz e escolhe o que abrir. Por enquanto entra por um link só dela (`/#k=`), de prazo curto; o código por e-mail está
+pronto e desligado (`ENTRA_POR_EMAIL`, em `entrada/inicio.js`). **Link nunca entra em commit, PR ou comentário.**
 
 ```
 entrada/sessao.js   o login e a conversa com a API; também usado pelo CRM
@@ -150,7 +151,7 @@ crm/crm.js          pede o endereço da sessão e abre o CRM no quadro
 ```
 
 A lista de clientes, as chaves e o que está liberado ficam só na API, que confere tudo em cada rota. **Nome de cliente real
-não entra aqui**, nem no exemplo. O link individual e a entrada aberta do painel continuam iguais, e não abrem o CRM, porque
+não entra aqui**, nem no exemplo. O link de conta e a entrada aberta do painel continuam iguais, e não abrem o CRM, porque
 ele guarda nome e telefone de pessoas. O endereço da sessão do CRM vale uma vez, por um minuto: cada abertura pede outro.
 
 Páginas que não são solução (`oferta/`, `relatoriozeus/`) continuam fora da raiz, abertas só por quem tem o endereço.

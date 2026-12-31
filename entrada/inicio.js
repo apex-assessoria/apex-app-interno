@@ -1,6 +1,7 @@
-/* INÍCIO: login por código de e-mail e as soluções liberadas para a pessoa, um grupo por cliente. */
+/* INÍCIO: a entrada, por link da pessoa ou código de e-mail, e as soluções liberadas para a pessoa, um grupo por cliente. */
 (() => {
 const { EXEMPLO, E, pede, frase } = APEX, C = document.getElementById('corpo'), $ = i => document.getElementById(i);
+const ENTRA_POR_EMAIL = false; // o código por e-mail está pronto; liga quando a API tiver o serviço de envio
 /* solução nova: um cartão aqui, com o mesmo nome que a API usa. Nome que a tela não conhece é ignorado */
 const SOLUCOES = {
   anuncios: { nome: 'Anúncios', diz: 'Resultado das campanhas', vai: '/meta-ads/', icone: 'M4 10v4h3l8 5V5L7 10zM18.500 9a4 4 0 0 1 0 6' },
@@ -16,7 +17,9 @@ function envia(acao) {
   const f = C.querySelector('form'), b = f.querySelector('.ok'), er = f.querySelector('.er');
   f.onsubmit = async ev => { ev.preventDefault(); b.disabled = true; er.textContent = ''; try { await acao(f) } catch (e) { b.disabled = false; er.textContent = frase(e) } };
 }
+const recado = (t, p) => { C.innerHTML = `<div class="porta"><div role="alert">${LOGO}<h1>${t}</h1><p>${p}</p></div></div>` };
 function login(aviso = '') {
+  if (!ENTRA_POR_EMAIL) return recado(aviso ? 'Sua sessão terminou' : 'Abra pelo seu link', 'Toque de novo no link que você recebeu para entrar.');
   porta(`<form>${LOGO}<h1>Entre na sua conta</h1><p>Informe o e-mail cadastrado na Apex. Enviamos um código para você entrar.</p><label>E-mail<input type="email" name="email" autocomplete="email" maxlength="200" required></label><button class="bt ok">Receber código</button><p class="er" role="alert">${E(aviso)}</p></form>`);
   envia(async f => { const email = f.email.value.trim(); await pede('/app/v1/entrar', { corpo: { email } }); codigo(email) });
 }
@@ -30,8 +33,20 @@ function casa({ pessoa, clientes }, caso) {
   C.innerHTML = (EXEMPLO ? `<div class="ver" role="group" aria-label="Exemplo"><span class="q">Exemplo, ver como:</span>${CASOS.map((z, i) => `<button class="bt" data-caso="${i}" aria-pressed="${i == caso}">${z[0]}</button>`).join('')}</div>` : '') +
   `<div class="casa"><header>${LOGO}${EXEMPLO ? '' : '<button class="bt" id="sai">Sair</button>'}</header><h1>${pessoa ? `Olá, ${E(pessoa)}` : 'Olá'}</h1><p class="oi">${tem ? 'Escolha o que você quer abrir.' : 'Ainda não há nada liberado para este e-mail. Fale com a Apex.'}</p>
   ${l.filter(c => c.s.length).map(c => `<section><h2>${E(c.nome)}</h2><div class="sols">${c.s.map(k => { const s = SOLUCOES[k]; return `<button class="sol" data-cliente="${E(c.id)}" data-sol="${k}"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${s.icone}"/></svg></span><b>${s.nome}</b><small>${s.diz}</small></button>` }).join('')}</div></section>`).join('')}</div>`;
-  if ($('sai')) $('sai').onclick = async () => { login(); try { await pede('/app/v1/sair', { corpo: {} }) } catch { } APEX.esquece() };
+  if ($('sai')) $('sai').onclick = async () => { recado('Você saiu', 'Para entrar de novo, abra o link que você recebeu.'); if (ENTRA_POR_EMAIL) login(); try { await pede('/app/v1/sair', { corpo: {} }) } catch { } APEX.esquece() };
 }
+/* o código do link vem depois do #, sai da barra de endereço na hora e vira sessão. Só ela fica guardada, nesta aba */
+async function peloLink(cod) {
+  APEX.esquece();
+  porta(`<div>${LOGO}<h1>Entrando</h1><p>Leva alguns segundos.</p></div>`);
+  try { const r = await pede('/app/v1/entrar/link', { corpo: { codigo: cod } }); if (!r.token) throw new APEX.Falha(200, 'erro'); APEX.entra(r.token) } catch (e) {
+    if (e.codigo == 'link_invalido') return recado('Este link não vale mais', 'Ele venceu, foi cancelado ou chegou incompleto. Peça um novo a quem enviou.');
+    porta(`<div role="alert">${LOGO}<h1>Não abriu agora</h1><p>${E(frase(e))}</p><button class="bt ok" id="deNovo">Tentar de novo</button></div>`); $('deNovo').onclick = () => peloLink(cod); return;
+  }
+  return inicio();
+}
+const link = () => { const m = /^#k=(.*)$/.exec(location.hash); if (m) history.replaceState(null, '', location.pathname + location.search); return m && !EXEMPLO ? m[1] : null };
+addEventListener('hashchange', () => { const k = link(); if (k) peloLink(k) });
 async function inicio() {
   if (EXEMPLO) return casa(CASOS[1][1], 1);
   try { casa(await pede('/app/v1/solucoes')) } catch (e) {
@@ -44,5 +59,6 @@ C.addEventListener('click', e => {
   if (k) { casa(CASOS[k.dataset.caso][1], +k.dataset.caso); C.querySelector(`[data-caso="${k.dataset.caso}"]`).focus() }
   if (s) { if (!EXEMPLO) APEX.prepara(s.dataset.cliente); location.href = SOLUCOES[s.dataset.sol].vai + (EXEMPLO ? '?exemplo' : '') }
 });
-EXEMPLO || APEX.dentro() ? inicio() : login();
+const k = link();
+k ? peloLink(k) : EXEMPLO || APEX.dentro() ? inicio() : login();
 })();
