@@ -150,6 +150,11 @@ entrada/inicio.js   as telas da raiz e a lista SOLUCOES, com um cartão por solu
 crm/crm.js          pede o endereço da sessão e abre o CRM no quadro
 ```
 
+**Cada cliente tem o próprio endereço, `/<apelido>`**, com o apelido do cadastro na API. O `vercel.json` entrega a raiz para
+qualquer apelido, e pasta que existe sempre ganha. Por isso não use como apelido o nome de uma pasta daqui (`crm`, `meta-ads`,
+`oferta`, `entrada`, `assets`, `referencia`, `relatoriozeus`). O endereço não dá acesso nem diz se o cliente existe: sem o link da
+pessoa, aparece só a entrada. Se houver uma solução só, ela abre direto.
+
 A lista de clientes, as chaves e o que está liberado ficam só na API, que confere tudo em cada rota. **Nome de cliente real
 não entra aqui**, nem no exemplo. O link de conta e a entrada aberta do painel continuam iguais, e não abrem o CRM, porque
 ele guarda nome e telefone de pessoas. O endereço da sessão do CRM vale uma vez, por um minuto: cada abertura pede outro.

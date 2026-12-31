@@ -7,6 +7,9 @@ const SOLUCOES = {
   anuncios: { nome: 'Anúncios', diz: 'Resultado das campanhas', vai: '/meta-ads/', icone: 'M4 10v4h3l8 5V5L7 10zM18.500 9a4 4 0 0 1 0 6' },
   crm: { nome: 'CRM', diz: 'Contatos e atendimento', vai: '/crm/', icone: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.500 2.800 3.500 5.500' },
 };
+/* endereço próprio: /<apelido>/ mostra só esse cliente. O vercel.json entrega esta mesma página para qualquer apelido, então
+   o endereço não dá acesso nem diz se o cliente existe */
+const APELIDO = /^\/([a-z0-9-]+)\/?$/.exec(location.pathname)?.[1] || '';
 /* clientes fictícios, só para avaliar o layout em /?exemplo */
 const X = { id: 'x', nome: 'Cliente X', solucoes: ['crm'] }, Y = { id: 'y', nome: 'Cliente Y', solucoes: ['anuncios', 'crm'] };
 const CASOS = [['Só CRM', { pessoa: 'Marina', clientes: [X] }], ['CRM e anúncios', { pessoa: 'Otávio', clientes: [Y] }], ['Equipe da Apex', { pessoa: 'Equipe', clientes: [X, Y] }]];
@@ -47,9 +50,21 @@ async function peloLink(cod) {
 }
 const link = () => { const m = /^#k=(.*)$/.exec(location.hash); if (m) history.replaceState(null, '', location.pathname + location.search); return m && !EXEMPLO ? m[1] : null };
 addEventListener('hashchange', () => { const k = link(); if (k) peloLink(k) });
+const abre = (c, k, total, troca) => {
+  APEX.prepara(c.id, total == 1 ? '' : c.solucoes.length > 1 ? `/${c.id}/` : '/');
+  troca ? location.replace(SOLUCOES[k].vai) : location.href = SOLUCOES[k].vai;
+};
+let D = null; // o que a pessoa pode abrir, como a API devolveu
 async function inicio() {
   if (EXEMPLO) return casa(CASOS[1][1], 1);
-  try { casa(await pede('/app/v1/solucoes')) } catch (e) {
+  try {
+    D = await pede('/app/v1/solucoes'); D.clientes.forEach(c => { c.solucoes = c.solucoes.filter(k => Object.hasOwn(SOLUCOES, k)) });
+    D.total = D.clientes.reduce((s, c) => s + c.solucoes.length, 0);
+    const l = APELIDO ? D.clientes.filter(c => c.id == APELIDO) : D.clientes, um = l.filter(c => c.solucoes.length);
+    if (APELIDO && !um.length && D.total) { recado('Este endereço não está no seu acesso', 'Confira se ele está certo ou veja o que está liberado para você.'); C.querySelector('.porta>div').insertAdjacentHTML('beforeend', '<a class="bt ok" href="/">Ver minhas soluções</a>'); return }
+    if (um.length == 1 && um[0].solucoes.length == 1) return abre(um[0], um[0].solucoes[0], D.total, true); // só uma opção: abre direto
+    casa({ ...D, clientes: l });
+  } catch (e) {
     if (e.status == 401) { APEX.esquece(); return login('Sua sessão terminou. Entre de novo.') }
     porta(`<div role="alert">${LOGO}<h1>Não abriu agora</h1><p>${E(frase(e))}</p><button class="bt ok" id="deNovo">Tentar de novo</button></div>`); $('deNovo').onclick = inicio;
   }
@@ -57,7 +72,8 @@ async function inicio() {
 C.addEventListener('click', e => {
   const k = e.target.closest('[data-caso]'), s = e.target.closest('[data-sol]');
   if (k) { casa(CASOS[k.dataset.caso][1], +k.dataset.caso); C.querySelector(`[data-caso="${k.dataset.caso}"]`).focus() }
-  if (s) { if (!EXEMPLO) APEX.prepara(s.dataset.cliente); location.href = SOLUCOES[s.dataset.sol].vai + (EXEMPLO ? '?exemplo' : '') }
+  if (s && EXEMPLO) location.href = SOLUCOES[s.dataset.sol].vai + '?exemplo';
+  else if (s) abre(D.clientes.find(c => c.id == s.dataset.cliente), s.dataset.sol, D.total);
 });
 const k = link();
 k ? peloLink(k) : EXEMPLO || APEX.dentro() ? inicio() : login();

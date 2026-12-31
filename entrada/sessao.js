@@ -21,9 +21,10 @@ window.APEX = (() => {
     frase: e => FRASES[e.codigo] || 'Não deu certo agora. Tente de novo em instantes.',
     dentro: () => !!ler('apex-sessao'), entra: t => por('apex-sessao', t),
     /* apaga tudo desta aba, inclusive o que o painel de anúncios guardou */
-    esquece: () => ['apex-sessao', 'apex-cliente', ...PAINEL].forEach(k => por(k)),
-    cliente: () => ler('apex-cliente'),
+    esquece: () => ['apex-sessao', 'apex-cliente', 'apex-volta', ...PAINEL].forEach(k => por(k)),
+    cliente: () => ler('apex-cliente'), volta: () => ler('apex-volta') || '',
     /* deixa a solução pronta para abrir sem outro login; o painel lê as chaves dele em meta-ads/dados.js */
-    prepara: id => { por('apex-cliente', id); PAINEL.forEach(k => por(k)); por('painel-sessao', ler('apex-sessao')); por('painel-conta', id) },
+    /* volta: para onde vai o botão Início; vazio quando não há mais nada para escolher */
+    prepara: (id, volta) => { por('apex-cliente', id); por('apex-volta', volta || null); PAINEL.forEach(k => por(k)); por('painel-sessao', ler('apex-sessao')); por('painel-conta', id) },
   };
 })();

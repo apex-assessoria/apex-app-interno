@@ -26,6 +26,12 @@ async function abre() {
 rec.onclick = abre;
 /* saída para navegador que não aceite o CRM dentro da página. A aba abre no clique, senão é bloqueada */
 aba.onclick = async () => { const w = open('about:blank'); if (w) w.opener = null; const url = await endereco(); if (!url) return w?.close(); w?.location.replace(url) };
-if (EXEMPLO) document.getElementById('inicio').href = '/?exemplo';
-EXEMPLO || (APEX.dentro() && APEX.cliente()) ? abre() : location.replace('/');
+const ini = document.getElementById('inicio'), sai = document.getElementById('sai'), cliente = APEX.cliente(), volta = APEX.volta();
+if (EXEMPLO) ini.href = '/?exemplo';
+else if (volta) ini.href = volta;
+else if (cliente) { ini.hidden = true; sai.hidden = false } // só tem o CRM: não há início para voltar
+/* cliente só com CRM: a barra mostra o endereço dele, que pode ser salvo e recarregado */
+if (!EXEMPLO && cliente && APEX.dentro() && volta != `/${cliente}/`) history.replaceState(null, '', `/${cliente}/`);
+sai.onclick = async () => { C.replaceChildren(); try { await pede('/app/v1/sair', { corpo: {} }) } catch { } APEX.esquece(); location.replace(`/${cliente}/`) };
+EXEMPLO || (APEX.dentro() && cliente) ? abre() : location.replace('/');
 })();
