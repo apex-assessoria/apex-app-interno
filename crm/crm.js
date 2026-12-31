@@ -16,7 +16,7 @@ const quadros = {};
 const mostra = no => { C.querySelector('.porta')?.remove(); Object.values(quadros).forEach(q => q.hidden = q != no); if (no && !no.isConnected) C.append(no) };
 const recado = h => { acoes(false); const p = document.createElement('div'); p.className = 'porta'; p.innerHTML = `<div>${h}</div>`; mostra(p) };
 /* o que dizer quando o CRM não abre; o detalhe técnico fica nos Logs da API */
-const MOTIVOS = { crm_indisponivel: 'O sistema do CRM não respondeu. Tente de novo em instantes.', crm_recusou: 'O sistema do CRM recusou a chave deste cliente. Fale com a Apex.', crm_dominio: 'O CRM respondeu com um endereço que ainda não foi liberado. Fale com a Apex.', muitas_tentativas: 'Foram muitas aberturas seguidas. Espere 1 minuto e tente de novo.' };
+const MOTIVOS = { crm_indisponivel: 'O sistema do CRM não respondeu. Tente de novo em instantes.', crm_recusou: 'O sistema do CRM recusou o acesso deste cliente. Fale com a Apex.', crm_dominio: 'O CRM respondeu com um endereço que ainda não foi liberado. Fale com a Apex.', muitas_tentativas: 'Foram muitas aberturas seguidas. Espere 1 minuto e tente de novo.' };
 const foraDaSessao = () => { APEX.esquece(); location.replace(id ? `/${id}/` : '/') };
 
 let D, cli, ver = busca.has('conectar') ? 'conectar' : 'crm', vez = 0, mesmoAssim = false;
