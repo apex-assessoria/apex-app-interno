@@ -21,6 +21,6 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .passos{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding:16px var(--g);border-bottom:1px solid var(--linha)}.passos .ok{background:var(--ouro);color:#141412;white-space:nowrap}.passos ol{flex:1 1 620px;list-style:none;counter-reset:p;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px}
 .passos li{counter-increment:p;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.4}
 .passos li::before{content:counter(p);width:34px;height:34px;border-radius:50%;background:var(--ouro);color:#141412;display:grid;place-items:center;font:800 17px "Red Hat Display",sans-serif}
-#corpo iframe{flex:1;width:100%;min-height:420px;border:0;display:block;background:var(--fundo)}
+#corpo iframe[hidden]{display:none!important}#corpo iframe{flex:1;width:100%;min-height:420px;border:0;display:block;background:var(--fundo)}
 @media(max-width:900px){.passos ol{flex-basis:100%}.sis .area{padding-bottom:calc(65px + env(safe-area-inset-bottom,0px))}.topo{display:flex}.passos ol{grid-template-columns:minmax(0,1fr)}#corpo iframe{min-height:0}}
 @media(max-width:480px){.topo .bt{padding:0 12px;font-size:14px}}

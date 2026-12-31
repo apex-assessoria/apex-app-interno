@@ -11,7 +11,12 @@ const VER = {
   conectar: { nome: 'Conectar WhatsApp', curto: 'Conectar', tela: 'configuracao', icone: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z' },
 };
 const PASSOS = ['No celular da empresa, abra o <b>WhatsApp</b>.', 'Toque em <b>Dispositivos conectados</b> e em <b>Conectar dispositivo</b>. No Android, fica nos três pontinhos. No iPhone, em Configurações.', 'Aponte a câmera para o <b>código QR</b> do quadro abaixo. Se ele venceu, toque em <b>Recarregar</b>.'];
-const recado = h => { acoes(false); C.innerHTML = `<div class="porta"><div>${h}</div></div>` };
+/* cada tela aberta fica guardada na página: trocar entre elas não pede outro endereço nem perde o que a pessoa fazia */
+const quadros = {};
+const mostra = no => { C.querySelector('.porta')?.remove(); Object.values(quadros).forEach(q => q.hidden = q != no); if (no && !no.isConnected) C.append(no) };
+const recado = h => { acoes(false); const p = document.createElement('div'); p.className = 'porta'; p.innerHTML = `<div>${h}</div>`; mostra(p) };
+/* o que dizer quando o CRM não abre; o detalhe técnico fica nos Logs da API */
+const MOTIVOS = { crm_indisponivel: 'O sistema do CRM não respondeu. Tente de novo em instantes.', crm_recusou: 'O sistema do CRM recusou a chave deste cliente. Fale com a Apex.', crm_dominio: 'O CRM respondeu com um endereço que ainda não foi liberado. Fale com a Apex.', muitas_tentativas: 'Foram muitas aberturas seguidas. Espere 1 minuto e tente de novo.' };
 const foraDaSessao = () => { APEX.esquece(); location.replace(id ? `/${id}/` : '/') };
 
 let D, cli, ver = busca.has('conectar') ? 'conectar' : 'crm', vez = 0, mesmoAssim = false;
@@ -24,8 +29,8 @@ async function endereco() {
   } catch (e) {
     if (e.status == 401) { foraDaSessao(); return null }
     if (e.codigo == 'crm_nao_liberado' || e.codigo == 'so_gestor') { recado(`<h1>Acesso não liberado</h1><p role="alert">${e.codigo == 'so_gestor' ? 'Só quem é gestor conecta o WhatsApp.' : 'Seu acesso não inclui o CRM deste cliente.'} Fale com a Apex.</p>`); return null }
-    recado(`<h1>O CRM não abriu</h1><p role="alert">${E(e.codigo == 'crm_indisponivel' ? 'O sistema do CRM não respondeu. Tente de novo em instantes.' : frase(e))}</p><button class="bt ok" id="deNovo">Tentar de novo</button>`);
-    $('deNovo').onclick = abre; return null;
+    recado(`<h1>O CRM não abriu</h1><p role="alert">${E(MOTIVOS[e.codigo] || frase(e))}</p><button class="bt ok" id="deNovo">Tentar de novo</button>`);
+    $('deNovo').onclick = () => abre(true); return null;
   }
 }
 function menu() {
@@ -36,13 +41,15 @@ function menu() {
   $('nav').innerHTML = itens.map(([a, d, n]) => `<a ${a}>${ic(d)}${n}</a>`).join('');
   $('pe').style.gridTemplateColumns = `repeat(${itens.length},1fr)`; $('pe').innerHTML = itens.map(([a, d, n, c]) => `<a ${a}>${ic(d)}${c || n}</a>`).join('');
   $('titulo').textContent = VER[ver].nome; document.title = `${VER[ver].nome} · APEX Assessoria`;
-  $('passos').hidden = ver != 'conectar'; $('passos').innerHTML = `<ol>${PASSOS.map(p => `<li><span>${p}</span></li>`).join('')}</ol><button class="bt ok" data-ver="crm">Já conectei, abrir o CRM</button>`;
+  $('passos').hidden = ver != 'conectar'; $('passos').innerHTML = `<ol>${PASSOS.map(p => `<li><span>${p}</span></li>`).join('')}</ol><button class="bt ok" data-ver="crm" data-nova>Já conectei, abrir o CRM</button>`;
   /* o endereço do cliente fica na barra e pode ser salvo e recarregado; com mais de uma solução, ele abre a escolha */
   if (!EXEMPLO && (ver == 'conectar' || cli.solucoes.length == 1)) history.replaceState(null, '', `/${id}/${ver == 'conectar' ? 'conectar/' : ''}`);
   else if (!EXEMPLO) history.replaceState(null, '', '/crm/');
 }
-async function abre() {
+async function abre(nova) {
   const minha = ++vez; menu();
+  if (nova) { quadros[ver]?.remove(); delete quadros[ver] }
+  if (quadros[ver]) { acoes(!EXEMPLO); return mostra(quadros[ver]) }
   /* a câmera do celular não lê a própria tela, e cada pedido gasta um endereço: no celular, avisa antes */
   if (ver == 'conectar' && !mesmoAssim && matchMedia('(max-width:900px)').matches) {
     $('passos').hidden = true; recado('<h1>Abra no computador</h1><p>O celular precisa ler o código em outra tela. Abra no computador o mesmo link que você recebeu e deixe este celular na mão.</p><button class="bt" id="assim">Abrir aqui mesmo assim</button>');
@@ -52,12 +59,12 @@ async function abre() {
   const q = document.createElement('iframe'); q.title = VER[ver].nome; q.allow = 'microphone; camera; display-capture; clipboard-write; autoplay';
   if (EXEMPLO) q.src = '/crm/exemplo/#' + ver;
   else { const url = await endereco(); if (!url || minha != vez) return; q.src = url; acoes(true) }
-  C.replaceChildren(q);
+  quadros[ver] = q; mostra(q);
 }
 document.addEventListener('click', async e => {
   const v = e.target.closest('[data-ver]');
-  if (v) { e.preventDefault(); ver = v.dataset.ver; return abre() }
-  if (e.target.closest('[data-rec]')) return abre();
+  if (v) { e.preventDefault(); ver = v.dataset.ver; return abre('nova' in v.dataset) }
+  if (e.target.closest('[data-rec]')) return abre(true);
   if (e.target.closest('[data-aba]')) return outraAba();
   if (!e.target.closest('[data-sai]')) return;
   if (EXEMPLO) return location.replace('/?exemplo');
