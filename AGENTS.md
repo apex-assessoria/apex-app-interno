@@ -147,6 +147,7 @@ pronto e desligado (`ENTRA_POR_EMAIL`, em `entrada/inicio.js`). **Link nunca ent
 ```
 entrada/sessao.js   o login e a conversa com a API; também usado pelo CRM
 entrada/inicio.js   as telas da raiz e a lista SOLUCOES, com um cartão por solução
+crm/exemplo.html    desenho do CRM com pessoas fictícias, só para o ?exemplo
 crm/crm.js          a lateral, igual à do painel, e o CRM no quadro; também a tela Conectar WhatsApp, só para gestor
 ```
 

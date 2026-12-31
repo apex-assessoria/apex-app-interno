@@ -1,7 +1,7 @@
 /* CRM: a lateral com o que o cliente tem e o sistema do CRM em um quadro. Nenhum contato passa por aqui e nada dele é guardado.
    A chave fica só na API. O endereço de sessão vale uma vez, por um minuto: cada abertura pede outro. */
 (async () => {
-const { EXEMPLO, E, pede, frase } = APEX, $ = i => document.getElementById(i), C = $('corpo'), aba = $('aba'), rec = $('recarrega');
+const { EXEMPLO, E, pede, frase } = APEX, $ = i => document.getElementById(i), C = $('corpo'); const acoes = v => document.querySelectorAll('[data-aba],[data-rec]').forEach(b => b.hidden = !v);
 const busca = new URLSearchParams(location.search), id = EXEMPLO ? '' : APEX.cliente();
 if (!EXEMPLO && !(APEX.dentro() && id)) return location.replace('/');
 
@@ -11,8 +11,7 @@ const VER = {
   conectar: { nome: 'Conectar WhatsApp', curto: 'Conectar', tela: 'configuracao', icone: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z' },
 };
 const PASSOS = ['No celular da empresa, abra o <b>WhatsApp</b>.', 'Toque em <b>Dispositivos conectados</b> e em <b>Conectar dispositivo</b>. No Android, fica nos três pontinhos. No iPhone, em Configurações.', 'Aponte a câmera para o <b>código QR</b> do quadro abaixo. Se ele venceu, toque em <b>Recarregar</b>.'];
-const MODELO = t => `<!doctype html><html lang="pt-BR"><body style="margin:0;height:100vh;display:grid;place-items:center;text-align:center;background:#1b1b18;color:#f8f5eb;font:18px/1.5 system-ui,sans-serif"><p style="padding:24px;max-width:30em">${t}</p></body></html>`;
-const recado = h => { aba.hidden = rec.hidden = true; C.innerHTML = `<div class="porta"><div>${h}</div></div>` };
+const recado = h => { acoes(false); C.innerHTML = `<div class="porta"><div>${h}</div></div>` };
 const foraDaSessao = () => { APEX.esquece(); location.replace(id ? `/${id}/` : '/') };
 
 let D, cli, ver = busca.has('conectar') ? 'conectar' : 'crm', vez = 0, mesmoAssim = false;
@@ -51,20 +50,21 @@ async function abre() {
   }
   recado('<h1>Abrindo</h1><p>Leva alguns segundos.</p>');
   const q = document.createElement('iframe'); q.title = VER[ver].nome; q.allow = 'microphone; camera; display-capture; clipboard-write; autoplay';
-  if (EXEMPLO) q.srcdoc = MODELO(ver == 'conectar' ? 'Exemplo: a Configuração do CRM aparece aqui, com o código QR.' : 'Exemplo: o CRM do cliente aparece aqui, ocupando toda esta área.');
-  else { const url = await endereco(); if (!url || minha != vez) return; q.src = url; aba.hidden = rec.hidden = false }
+  if (EXEMPLO) q.src = '/crm/exemplo/#' + ver;
+  else { const url = await endereco(); if (!url || minha != vez) return; q.src = url; acoes(true) }
   C.replaceChildren(q);
 }
 document.addEventListener('click', async e => {
   const v = e.target.closest('[data-ver]');
   if (v) { e.preventDefault(); ver = v.dataset.ver; return abre() }
+  if (e.target.closest('[data-rec]')) return abre();
+  if (e.target.closest('[data-aba]')) return outraAba();
   if (!e.target.closest('[data-sai]')) return;
   if (EXEMPLO) return location.replace('/?exemplo');
   vez++; C.replaceChildren(); try { await pede('/app/v1/sair', { corpo: {} }) } catch { } foraDaSessao();
 });
-rec.onclick = abre;
 /* saída para navegador que não aceite o CRM dentro da página. A aba abre no clique, senão é bloqueada */
-aba.onclick = async () => { const w = open('about:blank'); if (w) w.opener = null; const url = await endereco(); if (!url) return w?.close(); w?.location.replace(url) };
+const outraAba = async () => { const w = open('about:blank'); if (w) w.opener = null; const url = await endereco(); if (!url) return w?.close(); w?.location.replace(url) };
 
 async function inicia() {
   recado('<h1>Abrindo</h1><p>Leva alguns segundos.</p>');

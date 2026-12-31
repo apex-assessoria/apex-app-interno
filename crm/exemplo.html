@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ilustração do CRM</title>
+<meta name="robots" content="noindex, nofollow">
+<!-- só para /crm/?exemplo: desenho com pessoas fictícias no lugar do CRM de verdade. O código QR é um desenho e não conecta nada -->
+<style>
+*{box-sizing:border-box;margin:0}body{font:15px/1.4 system-ui,sans-serif;background:#f4f2f8;color:#1b1a22;height:100vh;display:flex;flex-direction:column}
+nav{display:flex;gap:26px;padding:0 24px;background:#fff;border-bottom:1px solid #dcd8e6;overflow:hidden;white-space:nowrap}nav span{padding:15px 0;color:#6a6677}nav .on{color:#1b1a22;font-weight:600;border-bottom:2px solid #1b1a22}
+main{flex:1;padding:22px 24px;overflow:auto}h1{font-size:22px}h1+p{color:#6a6677;margin-bottom:18px}
+.k{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px}.k section{background:#fff;border:1px solid #dcd8e6;border-top:5px solid var(--c);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start;min-height:360px}.k h2{font-size:16px;color:var(--c);display:flex;justify-content:space-between}
+.c{border:1px solid #dcd8e6;border-left:4px solid var(--c);border-radius:12px;padding:12px}.c b{display:block}.c small{color:#6a6677;display:block}
+.q{background:#fff;border:1px solid #dcd8e6;border-radius:14px;padding:24px;display:flex;gap:28px;align-items:center;flex-wrap:wrap;max-width:680px}.q svg{width:220px;height:220px}.q div{flex:1;min-width:200px}.q p{color:#6a6677;margin-top:6px}
+.kb,.qr{display:none}body.a .kb,body.b .qr{display:block}
+</style>
+</head>
+<body>
+<nav><span class="kn">Kanban</span><span>Leads</span><span>Disparos</span><span>Dashboard</span><span class="cf">Configuração</span></nav>
+<main>
+  <div class="kb"><h1>Kanban</h1><p>Ilustração com pessoas fictícias</p><div class="k" id="k"></div></div>
+  <div class="qr"><h1>Configuração</h1><p>Ilustração: o código de verdade vem do CRM</p><div class="q"><svg viewBox="0 0 25 25" id="s" role="img" aria-label="Desenho de um código QR"></svg><div><b>Conectar WhatsApp</b><p>Aponte a câmera do WhatsApp para o código.</p></div></div></div>
+</main>
+<script>
+const qr=location.hash=='#conectar';document.body.className=qr?'b':'a';document.querySelector(qr?'.cf':'.kn').classList.add('on');
+document.getElementById('k').innerHTML=[['Novo lead','#3b7de0',[['Marina Teles','(00) 90000-0001'],['Otávio Brandão','(00) 90000-0002'],['Célia Fontoura','(00) 90000-0003']]],['Contato feito','#8257e0',[['Davi Arantes','(00) 90000-0004']]],['Negociação','#e8701a',[['Lívia Sampaio','(00) 90000-0005'],['Breno Vasques','(00) 90000-0006']]],['Proposta enviada','#c98a00',[['Noemi Prado','(00) 90000-0007']]]].map(([n,c,l])=>`<section style="--c:${c}"><h2>${n}<span>${l.length}</span></h2>${l.map(([a,t])=>`<div class="c"><b>${a}</b><small>${t}</small></div>`).join('')}</section>`).join('');
+let r='',x=7;const olho=(a,b)=>[[0,0],[18,0],[0,18]].some(([i,j])=>a>=i-1&&a<i+8&&b>=j-1&&b<j+8);
+for(let a=0;a<25;a++)for(let b=0;b<25;b++){x=(x*73+41)%1009;if(!olho(a,b)&&x%2)r+=`<path d="M${a} ${b}h1v1h-1z"/>`}
+for(const [a,b] of [[0,0],[18,0],[0,18]])r+=`<path fill-rule="evenodd" d="M${a} ${b}h7v7h-7zM${a+1} ${b+1}h5v5h-5zM${a+2} ${b+2}h3v3h-3z"/>`;
+document.getElementById('s').innerHTML=r;
+</script>
+</body>
+</html>
