@@ -3,6 +3,7 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 #corpo{flex:1;display:flex;flex-direction:column}
 #corpo>.porta{flex:1;min-height:0}.porta .er:empty{display:none}
 .logo{height:26px;width:auto;justify-self:start}[data-tema=claro] .logo{background:#141412;border-radius:8px;padding:5px;height:36px}
+.porta a.bt{color:var(--tinta);text-decoration:none;justify-content:center}
 /* início */
 .casa{width:min(1000px,100%);margin:0 auto;padding:clamp(20px,4vw,48px) var(--g) 48px}
 .casa>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(28px,5vw,56px)}
